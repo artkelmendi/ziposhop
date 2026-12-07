@@ -1,71 +1,171 @@
 .section {
-  padding-block: 64px 56px;
+  padding-block: 88px 96px;
+  overflow: clip;
 }
-.content {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 25px;
-  border-top: 1px solid var(--line);
-  padding-top: 36px;
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(18px, 2.4vw, 32px);
 }
-.icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  font-size: 40px;
-  background: var(--aqua);
-  color: var(--aqua-ink);
-  border-radius: 14px;
-}
-.icon svg {
-  width: 28px;
-  height: 28px;
-}
-.copy {
-  min-width: 0;
-}
-.copy h2 {
-  font-size: clamp(1.85rem, 2.65vw, 3rem);
+.intro h2 {
+  font-size: clamp(1.9rem, 2.65vw, 3rem);
   line-height: 1.12;
   font-weight: 600;
   letter-spacing: -0.04em;
 }
-.copy p {
-  font-size: 1rem;
+.intro p {
   color: var(--muted);
   line-height: 1.6;
-  margin-top: 10px;
+  max-width: 34ch;
 }
-.link {
-  justify-self: end;
+
+/* The giant handle. --shift (set on scroll) adds to the steady drift. */
+.band {
+  position: relative;
+  --shift: 0px;
+}
+.marquee {
+  overflow: hidden;
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+}
+.track {
+  display: flex;
+  width: max-content;
+  translate: calc(var(--shift) * -1) 0;
+}
+.run {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  padding-right: clamp(20px, 3vw, 44px);
+  font-size: clamp(3.6rem, 10.5vw, 10rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 28%;
+  background: var(--aqua);
+  color: var(--aqua-ink);
+}
+.glyph svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    animation: drift 46s linear infinite;
+  }
+  .band:hover .track {
+    animation-play-state: paused;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The rotating badge is the link. */
+.badge {
+  position: absolute;
+  z-index: 1;
+  right: clamp(16px, 9vw, 160px);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(116px, 11vw, 158px);
+  aspect-ratio: 1;
+  margin-top: calc(clamp(116px, 11vw, 158px) / -2);
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 18px 40px -16px rgb(25 28 33 / 0.55);
+  transition: transform 320ms var(--ease), background-color 200ms ease;
+}
+.badge:hover {
+  transform: scale(1.07) rotate(-4deg);
+  background: #2a3039;
+}
+.badge:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: spin 16s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.badgeIcon {
+  display: grid;
+  place-items: center;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  background: var(--aqua);
+  color: var(--aqua-ink);
+}
+.badgeIcon svg {
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
 }
 @media (max-width: 750px) {
   .section {
-    padding-block: 42px 44px;
+    padding-block: 56px 72px;
   }
-  .content {
-    grid-template-columns: auto 1fr;
-    gap: 18px;
-    padding-top: 28px;
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .link {
-    grid-column: 2;
-    justify-self: start;
-  }
-  .icon {
-    width: 40px;
-    height: 40px;
-    font-size: 34px;
-    align-self: start;
+  .badge {
+    width: 104px;
+    margin-top: -52px;
+    right: 5%;
   }
 }
-@media (max-width: 355px) {
-  .content {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    translate: none;
   }
-  .link {
-    grid-column: auto;
+  .badge {
+    transition: none;
+  }
+  .badge:hover {
+    transform: none;
   }
 }

@@ -1,12 +1,11 @@
-import Brand from "./Brand";
 import AppLink from "./AppLink";
 import Icon from "./Icon";
 import ScrollReveal from "./ScrollReveal";
-import { store } from "../data/store";
+import { store, catalogUrl } from "../data/store";
 import { useCatalog } from "../data/CatalogContext";
-import { catalogUrl } from "../data/store";
 import { usePrivacy } from "./PrivacyConsent";
 import styles from "./Footer.module.css";
+
 export default function Footer() {
   const { categories } = useCatalog();
   const { showSettings } = usePrivacy();
@@ -19,13 +18,12 @@ export default function Footer() {
   }
   return (
     <footer className={styles.footer} id="footer">
-      <ScrollReveal className={`wrap ${styles.outro}`}>
-        <div className={styles.signature}><Brand /></div>
-        <div>
-          <a className={styles.conversation} href={store.whatsapp} target="_blank" rel="noopener">
-            <span>Na shkruaj në WhatsApp</span><span className={styles.arrow}><Icon name="arrow" /></span>
-          </a>
-        </div>
+      <ScrollReveal className={`wrap ${styles.invite}`}>
+        <p className={styles.kicker}>Ke një pyetje për një model?</p>
+        <a className={styles.conversation} href={store.whatsapp} target="_blank" rel="noopener">
+          <span className={styles.conversationText}>Na shkruaj në WhatsApp</span>
+          <span className={styles.arrow}><Icon name="arrow" /></span>
+        </a>
       </ScrollReveal>
       <div className={"wrap " + styles.content}>
         <nav className={styles.links} aria-label="Eksploro dyqanin">

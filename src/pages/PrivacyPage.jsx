@@ -17,7 +17,6 @@ export default function PrivacyPage() {
           <dl className={styles.storage}>
             <div><dt>Zgjedhja e privatësisë</dt><dd>E nevojshme. Ruajmë pranimin ose refuzimin tuaj, datën dhe versionin e njoftimit për 180 ditë, që të mos ju pyesim në çdo faqe.</dd></div>
             <div><dt>Preferencat e shfaqjes</dt><dd>Vetëm me pëlqimin tuaj. Mbajmë mend që hyrja me logon ZIPO është shfaqur, që të mos përsëritet kur ringarkoni faqen. Kjo e dhënë hiqet kur mbyllet sesioni i skedës.</dd></div>
-            <div><dt>Hyrja e administratorit</dt><dd>Vetëm për administratorët që identifikohen. Supabase ruan sesionin e sigurt të hyrjes dhe e rinovon kur është e nevojshme. Dalja nga llogaria e mbyll këtë sesion.</dd></div>
           </dl>
           <p>Shfletuesi mund të ruajë përkohësisht fotografi, fonte dhe skedarë të faqes në memorien e tij të zakonshme (cache), për ngarkim më të shpejtë. Fotot nuk ruhen në cookies dhe nuk përdoren për identifikim apo ndjekje.</p>
         </section>
@@ -28,8 +27,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Shërbimet që përdor faqja</h2>
-          <p>Faqja publikohet në GitHub Pages. Produktet, kategoritë dhe fotografitë e ngarkuara nga administratori ofrohen nga Supabase. Gjatë kërkesave, këto shërbime mund të marrin të dhëna teknike si adresa IP, lloji i shfletuesit dhe regjistrat e sigurisë sipas politikave të tyre.</p>
-          <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Privatësia e GitHub</a><span> · </span><a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privatësia e Supabase</a></p>
+          <p>Faqja, katalogu dhe fotografitë e produkteve ofrohen përmes ofruesve të hostimit në cloud. Si çdo faqe interneti, gjatë ngarkimit këta ofrues mund të marrin të dhëna teknike si adresa IP dhe lloji i shfletuesit, të cilat përdoren vetëm për funksionimin dhe sigurinë e shërbimit.</p>
           <p>WhatsApp, Instagram dhe Google Maps hapen vetëm kur klikoni lidhjet përkatëse. Nuk vendosim përmbajtje të integruar prej tyre në faqe. Të dhënat që ndani atje trajtohen sipas politikave të atyre shërbimeve.</p>
         </section>
         <section>

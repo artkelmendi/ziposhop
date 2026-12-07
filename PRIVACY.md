@@ -17,4 +17,4 @@ If analytics, marketing, embeds or another optional purpose are introduced, add 
 
 ## Public policy
 
-`/privatesia/` describes actual storage, ordinary browser caching, GitHub Pages hosting, Supabase catalog/auth services and third-party outbound links. It links to the providers' current privacy statements and uses the verified shop telephone/address from `src/data/store.js`.
+`/privatesia/` describes actual storage, ordinary browser caching, generic cloud hosting (no provider or back-office names on the public page) and third-party outbound links. It uses the verified shop telephone/address from `src/data/store.js`.
