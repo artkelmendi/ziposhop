@@ -1,4 +1,5 @@
 import Icon from "./Icon";
+import RevealTitle from "./RevealTitle";
 import { store } from "../data/store";
 import styles from "./InstagramSection.module.css";
 
@@ -14,7 +15,7 @@ export default function InstagramSection() {
           <Icon name="instagram" />
         </span>
         <div className={styles.copy}>
-          <h2 id="instagram-title">Na ndiq në Instagram</h2>
+          <RevealTitle id="instagram-title">Na ndiq në Instagram</RevealTitle>
           <p>Shiko më shumë produkte dhe na ndiq te @mobilshopzipo.</p>
         </div>
         <a

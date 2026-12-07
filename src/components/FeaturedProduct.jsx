@@ -1,15 +1,32 @@
+import { useRef } from "react";
 import AppLink from "./AppLink";
 import Media from "./Media";
 import ProductPrice from "./ProductPrice";
+import RevealTitle from "./RevealTitle";
 import { useCatalog } from "../data/CatalogContext";
 import { productUrl } from "../data/store";
+import { clamp01, useScrollFrame } from "../lib/useScrollFrame";
 import styles from "./HomeHighlights.module.css";
 
 export default function FeaturedProduct({ productId }) {
   const { products, settings } = useCatalog();
   productId ??= settings.featured_product_id;
   const product = products.find((item) => item.id === productId);
-  if (!product) return null;
+  // The section mounts only once the catalog has the product, so its scroll motion can attach.
+  return product ? <Feature product={product} /> : null;
+}
+
+function Feature({ product }) {
+  const feature = useRef(null);
+  // The photo drifts against the scroll and levels out as it passes the middle of the screen.
+  useScrollFrame(feature, (box, element) => {
+    if (!box) {
+      element.style.removeProperty("--drift");
+      return;
+    }
+    const centre = clamp01((innerHeight - box.top) / (innerHeight + box.height)) * 2 - 1;
+    element.style.setProperty("--drift", centre.toFixed(4));
+  });
   return (
     <section
       className={"wrap " + styles.featureSection}
@@ -17,9 +34,9 @@ export default function FeaturedProduct({ productId }) {
       id="produkti-i-kerkuar"
     >
       <div className={styles.heading}>
-        <h2 id="featured-title">Produkti më i kërkuar</h2>
+        <RevealTitle id="featured-title">Produkti më i kërkuar</RevealTitle>
       </div>
-      <div className={styles.feature}>
+      <div className={styles.feature} ref={feature}>
         <Media
           className={styles.photo}
           src={product.views?.[1]?.[1] || product.image}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { friendlyError, saveRecord, slugify } from "./client";
-import { productImages, removeUploads, uploadImages } from "./images";
+import { mediaUrls, productImages, removeUploads, uploadImages } from "./images";
 import ImagePicker from "./ImagePicker";
 import { Notice, Photo } from "./ui";
 import Icon from "../components/Icon";
@@ -92,7 +92,8 @@ export default function ProductEditor({
       };
       await saveRecord("products", record, product);
       markSaved();
-      await onSaved();
+      // Photos removed from the gallery are cleaned up once the save is confirmed.
+      await onSaved(mediaUrls(product));
     } catch (error) {
       await removeUploads(uploaded);
       setError(friendlyError(error));

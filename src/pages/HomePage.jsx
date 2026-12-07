@@ -6,7 +6,9 @@ import FeaturedProduct from "../components/FeaturedProduct";
 import ServicesSection from "../components/ServicesSection";
 import InstagramSection from "../components/InstagramSection";
 import VisitShop from "../components/VisitShop";
+import CloseUp from "../components/CloseUp";
 import ScrollReveal from "../components/ScrollReveal";
+import RevealTitle from "../components/RevealTitle";
 import AppLink from "../components/AppLink";
 import CategoryCard from "../components/CategoryCard";
 import Icon from "../components/Icon";
@@ -24,7 +26,7 @@ export default function HomePage() {
         aria-labelledby="categories-title"
       >
         <div className="section-heading">
-          <h2 id="categories-title">Eksploro kategoritë</h2>
+          <RevealTitle id="categories-title">Eksploro kategoritë</RevealTitle>
           <AppLink
             className="section-link"
             to="/produktet/"
@@ -51,6 +53,7 @@ export default function HomePage() {
       </ScrollReveal>
       <ServicesSection />
       <VisitShop />
+      <CloseUp />
       <ScrollReveal>
         <InstagramSection />
       </ScrollReveal>

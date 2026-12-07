@@ -24,7 +24,7 @@ Product media is public so shoppers can view it. Draft photos also have public, 
 
 The November 22 Apple lineup update is prepared but has not yet been applied to the live database. See `APPLE-PRODUCTS.md` and `supabase/migrations/202611220001_apple_lineup.sql`. Applying it requires authenticated administrator access; a GitHub Pages deployment only updates frontend files. Its inserts preserve existing records and homepage selections.
 
-- **Produktet:** add/edit names, descriptions, euro prices, availability, publication, up to six photos and 20 specification rows. Save a draft with “Shfaq në dyqan” off. Publishing requires a photo.
+- **Produktet:** add/edit names, descriptions, euro prices, availability, publication, up to six photos and 20 specification rows. Save a draft with “Shfaq në dyqan” off. Publishing requires a photo. The “Në dispozicion” switch in the product list changes stock immediately, without opening the editor or losing the current search, filter or page; the storefront then marks the product “Jo në dispozicion”.
 - **Kategoritë:** add/edit the name, description, order, active state and up to four images. Existing category identifiers remain stable, keeping links intact. A category with products cannot be deleted until its products are moved or removed.
 - **Ballina:** choose the featured product and up to 12 products for the moving collection. These controls only offer published products in active categories. Selecting no featured product or no collection products hides that section.
 
@@ -34,7 +34,7 @@ After a save, the editor waits for a refreshed catalog before returning to the l
 
 All editors warn before leaving unsaved changes through section navigation, cancellation, sign-out, the brand link or closing/reloading the page.
 
-Uploads occur on Save. The browser makes a main image (up to 1600 pixels) and thumbnail (up to 640 pixels), preserving transparency where supported. JPEG, PNG and WebP input files up to 10 MB are accepted; the storage bucket caps each processed file at 3 MB. Uploads from a failed save are removed. Previously saved images are retained when a record is deleted; unused media can be cleaned up later from Storage.
+Uploads occur on Save. The browser makes a main image (up to 1600 pixels) and thumbnail (up to 640 pixels), preserving transparency where supported. JPEG, PNG and WebP input files up to 10 MB are accepted; the storage bucket caps each processed file at 3 MB. Uploads from a failed save are removed. After a successful save or delete, files that no product or category references any more (replaced photos, deleted records and the unused thumbnails generated for category images) are removed from the bucket. The check runs against the freshly reloaded admin catalog, which includes drafts and hidden categories, and is skipped for catalogs of 1,000+ products. Files uploaded before this cleanup existed can still be removed manually from Storage.
 
 The storefront fetches published metadata through the public API and renders 24 products per category page. It refreshes data when revisited after a minute. New categories receive a generic image composition. Existing hero imagery remains part of the storefront design; links fall back to categories when their featured product is removed.
 

@@ -1,0 +1,81 @@
+.notFound {
+  display: grid;
+  justify-items: start;
+  padding-block: clamp(40px, 7vw, 110px) clamp(20px, 4vw, 60px);
+  max-width: 720px;
+}
+.code {
+  font-size: clamp(5rem, 14vw, 11rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: transparent;
+  background: linear-gradient(160deg, #c9dbe9 10%, #8fb3c9 55%, #dfe9f2 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  margin-bottom: clamp(18px, 2.5vw, 30px);
+}
+.notFound h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 550;
+}
+.lead {
+  margin-top: 16px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.actions svg {
+  width: 17px;
+  height: 17px;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+.shortcuts a {
+  padding: 8px 14px;
+  border-radius: 100px;
+  background: var(--panel);
+  font-size: 0.88rem;
+  transition: background 0.2s;
+}
+.shortcuts a:hover {
+  background: var(--panel-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.page-entering) .code {
+    animation: not-found-enter 900ms 40ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  :global(.page-entering) .notFound h1,
+  :global(.page-entering) .lead {
+    animation: not-found-enter 800ms 140ms var(--ease) both;
+  }
+  :global(.page-entering) .actions,
+  :global(.page-entering) .shortcuts {
+    animation: not-found-enter 800ms 240ms var(--ease) both;
+  }
+  @keyframes not-found-enter {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

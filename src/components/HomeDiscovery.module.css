@@ -38,6 +38,9 @@
 .map {
   min-width: 0;
 }
+.mapZoom {
+  display: block;
+}
 .mapPhoto {
   height: 325px;
   border-radius: 16px;
@@ -47,6 +50,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Scroll zoom toward Mbretëresha Teutë (set by VisitShop.jsx). */
+  transform: scale(var(--map-zoom, 1));
+  transform-origin: 54% 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mapPhoto img {

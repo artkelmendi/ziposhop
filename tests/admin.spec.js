@@ -166,6 +166,11 @@ for (const width of [440, 1440]) {
         (product) => product.name === "Produkt i ndryshuar",
       ),
     ).toBe(false);
+    // The deleted product's photo and thumbnail are removed from storage; nothing else is.
+    await expect.poll(() => backend.removed.length).toBe(2);
+    expect(backend.uploads.map((path) => path.split("/").at(-1)).sort()).toEqual(
+      [...backend.removed].sort(),
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
@@ -251,4 +256,23 @@ test("admin search and pagination keep an expanded catalog to 20 rows", async ({
     .getByRole("searchbox", { name: "Kërko produkte" })
     .fill("Model 199");
   await expect(page.locator("tbody tr")).toHaveCount(1);
+});
+
+test("stock can be switched from the product list without opening the editor", async ({ page }) => {
+  const backend = await adminBackend(page);
+  await login(page);
+  await page.getByLabel("Kërko produkte").fill("iPhone");
+  const toggle = page.getByRole("switch", { name: "Në dispozicion: iPhone 17", exact: true });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(toggle).toContainText("Jo në dispozicion");
+  await expect(page.getByText("iPhone 17 u shënua jo në dispozicion.")).toBeVisible();
+  expect(backend.catalog.products.find((product) => product.id === "iphone-17").available).toBe(false);
+  await expect(page.getByLabel("Kërko produkte")).toHaveValue("iPhone");
+  await expect(page.getByLabel("Emri i produktit")).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  expect(backend.catalog.products.find((product) => product.id === "iphone-17").available).toBe(true);
+  expect(backend.removed).toEqual([]);
 });

@@ -27,7 +27,7 @@ export async function adminBackend(
     app_metadata: { provider: "email", providers: ["email"] },
     user_metadata: {},
   };
-  const state = { catalog, uploads: [], writes: 0, failedSave: false };
+  const state = { catalog, uploads: [], removed: [], writes: 0, failedSave: false };
   await page.route("https://zipo-test.supabase.co/**", async (route) => {
     const request = route.request(),
       url = new URL(request.url()),
@@ -67,6 +67,12 @@ export async function adminBackend(
         path: "public/assets/phone-air-blue.webp",
         contentType: "image/webp",
       });
+    if (path === "/storage/v1/object/product-media" && request.method() === "DELETE") {
+      if (!authenticated || denied) return json({ message: "Denied" }, 403);
+      const { prefixes = [] } = request.postDataJSON() || {};
+      state.removed.push(...prefixes);
+      return json(prefixes.map((name) => ({ name })));
+    }
     if (path.startsWith("/storage/v1/object/product-media/")) {
       if (!authenticated || denied) return json({ message: "Denied" }, 403);
       state.uploads.push(path);

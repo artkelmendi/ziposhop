@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import AppLink from "./AppLink";
 import Icon from "./Icon";
 import Media from "./Media";
+import RevealTitle from "./RevealTitle";
 import { imageUrl } from "../lib/backend";
 import { catalogUrl, store } from "../data/store";
 import styles from "./ServicesSection.module.css";
@@ -146,7 +147,7 @@ export default function ServicesSection() {
 
   return (
     <section className={`wrap ${styles.section}`} id="sherbimet" ref={root} aria-labelledby="services-title">
-      <h2 id="services-title">Çfarë ofrojmë</h2>
+      <RevealTitle id="services-title">Çfarë ofrojmë</RevealTitle>
       <div className={styles.dock}>
         <nav className={styles.tabs} aria-label="Shërbimet ZIPO" style={{ "--active": active }}>
           <span className={styles.indicator} aria-hidden="true" />

@@ -11,12 +11,14 @@ export default function ProductCard({
   skeleton = false,
 }) {
   const { categories } = useCatalog();
+  const unavailable = product.available === false;
   return (
     <AppLink
       className="product-card"
       to={productUrl(product.id)}
       tabIndex={duplicate ? -1 : undefined}
       aria-hidden={duplicate || undefined}
+      data-unavailable={unavailable || undefined}
       style={{ "--entrance-order": order }}
     >
       <Media
@@ -25,6 +27,7 @@ export default function ProductCard({
         eager={eager}
         skeleton={skeleton}
       />
+      {unavailable && <span className="stock-badge">Jo në dispozicion</span>}
       <span className="product-label">
         {categories.find((category) => category.id === product.category)?.name}
       </span>

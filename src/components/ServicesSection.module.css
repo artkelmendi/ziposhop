@@ -56,12 +56,19 @@
   height: 0;
   scroll-margin-top: var(--panel-top);
 }
+.section {
+  /* Panels shrink to fit shorter windows, so the layered scroll still works on laptops and phones. */
+  --fit-height: calc(100vh - var(--panel-top) - 24px);
+}
+@supports (height: 100svh) {
+  .section { --fit-height: calc(100svh - var(--panel-top) - 24px); }
+}
 .panel {
   position: relative;
   z-index: var(--layer);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 500px;
+  height: clamp(400px, var(--fit-height), 500px);
   margin-bottom: 32px;
   overflow: hidden;
   border-radius: 16px;
@@ -120,7 +127,7 @@
 .motor { width: 68%; height: 84%; left: -2%; top: 12%; }
 .scooter { width: 55%; height: 94%; right: -3%; top: 2%; transform: rotate(-7deg); }
 @media (max-width: 1000px) and (min-width: 751px) {
-  .panel { height: 450px; }
+  .panel { height: clamp(400px, var(--fit-height), 450px); }
   .copy h3 { font-size: 2.65rem; }
   .copy p { font-size: 0.95rem; }
 }
@@ -130,7 +137,7 @@
   .tabs { width: 100%; }
   .tabs a { font-size: 0.84rem; line-height: 1.15; padding-inline: 6px; text-align: center; }
   .dock { padding-block: 8px 18px; }
-  .panel { height: auto; min-height: 520px; grid-template-columns: 1fr; grid-template-rows: auto 245px; margin-bottom: 24px; }
+  .panel { height: auto; min-height: clamp(400px, var(--fit-height), 520px); grid-template-columns: 1fr; grid-template-rows: auto minmax(170px, 1fr); margin-bottom: 24px; }
   .copy { align-self: start; padding: 28px 26px 20px; }
   .copy h3 { font-size: clamp(2rem, 8.2vw, 2.6rem); }
   .copy p { margin-top: 16px; font-size: 0.96rem; line-height: 1.6; max-width: 42ch; }

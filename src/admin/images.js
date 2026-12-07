@@ -89,3 +89,44 @@ export function productImages(product) {
   ].filter(Boolean);
   return [...new Set(urls)].map((url) => ({ url, thumbnail: url }));
 }
+
+// Every storage URL a product or category record points to.
+export function mediaUrls(record) {
+  if (!record) return [];
+  return [
+    record.image,
+    record.thumbnail,
+    ...(record.images || []).flatMap((image) => [image?.url, image?.thumbnail]),
+    ...(Array.isArray(record.artwork) ? record.artwork : []),
+  ].filter((url) => typeof url === "string" && url);
+}
+
+function storagePath(url) {
+  const prefix = supabase.storage.from("product-media").getPublicUrl("").data.publicUrl;
+  const base = prefix.endsWith("/") ? prefix : prefix + "/";
+  if (!url.startsWith(base)) return null;
+  const path = decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]);
+  return path && !path.includes("/") ? path : null;
+}
+
+// After a save or delete, remove uploads that no record references any more:
+// replaced photos, deleted products and unused category thumbnails.
+// Runs against the freshly loaded admin catalog (which includes drafts and hidden
+// categories), only touches this bucket's own uploads, and never blocks the editor.
+export async function pruneMedia(candidates, catalog) {
+  if (!candidates?.length || !catalog || catalog.products.length >= 1000) return;
+  const used = new Set(
+    [...catalog.products, ...catalog.categories].flatMap(mediaUrls),
+  );
+  const paths = [
+    ...new Set(
+      candidates.filter((url) => !used.has(url)).map(storagePath).filter(Boolean),
+    ),
+  ];
+  if (!paths.length) return;
+  try {
+    await supabase.storage.from("product-media").remove(paths);
+  } catch {
+    /* Leftover files are harmless; they can still be removed from Storage. */
+  }
+}

@@ -1,5 +1,8 @@
 import { test, expect } from "./fixtures";
 
+// The closed mobile menu is intentionally inert; only content left inert by the intro counts.
+const liveInert = "[inert]:not(#mobile-nav)";
+
 for (const width of [440, 1440]) {
   test(`logo intro reveals the loaded page once per session at ${width}px`, async ({
     page,
@@ -24,7 +27,7 @@ for (const width of [440, 1440]) {
     await expect(heading).toHaveCSS("animation-play-state", "running");
     await expect(page.locator("main")).toHaveClass("page-entering");
     await expect(intro).toHaveCount(0);
-    await expect(page.locator("[inert]")).toHaveCount(0);
+    await expect(page.locator(liveInert)).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.style.overflow),
     ).toBe("");
@@ -52,7 +55,7 @@ test("Escape skips the intro and reduced motion bypasses it, including replay", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?intro=1");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator("[data-brand-intro], [inert]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-intro], " + liveInert)).toHaveCount(0);
 });
 
 test("the intro releases the page if storage is blocked or motion preferences change", async ({
@@ -68,6 +71,6 @@ test("the intro releases the page if storage is blocked or motion preferences ch
   await page.goto("/");
   await expect(page.locator("[data-brand-intro]")).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator("[data-brand-intro], [inert]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-intro], " + liveInert)).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

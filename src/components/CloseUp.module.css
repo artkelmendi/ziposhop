@@ -1,0 +1,362 @@
+/* Static layout: reduced motion, and the first render before motion is confirmed. */
+.section {
+  --vh: 1vh;
+  width: var(--wrap);
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-block: 64px 8px;
+}
+@supports (height: 1svh) {
+  .section {
+    --vh: 1svh;
+  }
+}
+.stage {
+  position: relative;
+}
+.title {
+  font-size: clamp(1.9rem, 2.65vw, 3rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin-bottom: 25px;
+}
+.window {
+  position: relative;
+  height: clamp(380px, calc(64 * var(--vh)), 620px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #120d0b;
+  color: #fff;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keeps the lens cluster in frame from wide screens to narrow phones. */
+  object-position: 37% 50%;
+  transform-origin: 37% 17%;
+  transform: scale(1.12);
+}
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(12 8 6 / 0.82),
+    rgb(12 8 6 / 0.34) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+.caption {
+  position: absolute;
+  z-index: 1;
+  left: clamp(22px, 4vw, 56px);
+  right: clamp(22px, 4vw, 56px);
+  bottom: clamp(24px, 4vw, 52px);
+  max-width: 34rem;
+}
+.eyebrow {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+  margin-bottom: 12px;
+}
+.caption p {
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 550;
+  color: #fff;
+}
+.textLink svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.textLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.products,
+.corner,
+.zoomControl {
+  display: none;
+}
+
+/* Scroll scene. --grow, --fly, --zoom and --caption run from 0 to 1 (set by CloseUp.jsx). */
+.section[data-motion="on"] {
+  --grow: 0;
+  --fly: 0;
+  --zoom: 0;
+  --caption: 0;
+  /* One stage unit, so wide-but-short laptop windows scale the scene down. */
+  --u: min(1vw, calc(1.75 * var(--vh)));
+  --stage-h: calc(100 * var(--vh) - var(--site-header-height));
+  --hw: calc(12 * var(--u));
+  --hh: calc(7.5 * var(--u));
+  --gap: calc(2.2 * var(--u));
+  --edge: 14px;
+  /* Where the window's half-width and half-height are now. */
+  --now-w: calc((1 - var(--grow)) * var(--hw) + var(--grow) * (50vw - var(--edge)));
+  --now-h: calc((1 - var(--grow)) * var(--hh) + var(--grow) * (var(--stage-h) / 2 - var(--edge)));
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  height: calc(260 * var(--vh));
+}
+.section[data-motion="on"] .stage {
+  position: sticky;
+  top: var(--site-header-height);
+  height: var(--stage-h);
+  overflow: hidden;
+  isolation: isolate;
+}
+.section[data-motion="on"] .window {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border-radius: 0;
+  clip-path: inset(
+    calc((1 - var(--grow)) * (50% - var(--hh)) + var(--grow) * var(--edge))
+      calc((1 - var(--grow)) * (50% - var(--hw)) + var(--grow) * var(--edge))
+      round calc(20px + var(--grow) * 6px)
+  );
+}
+.section[data-motion="on"] .photo img {
+  /* At rest the lenses sit in the small window; growing settles the photo, then the zoom pushes in. */
+  transform: translate(calc((1 - var(--grow)) * 13%), calc((1 - var(--grow)) * 33% + var(--zoom) * 8%))
+    scale(calc(1.3 - 0.3 * var(--grow) + 0.5 * var(--zoom)));
+  will-change: transform;
+}
+.section[data-motion="on"] .window::after {
+  opacity: var(--caption);
+}
+.section[data-motion="on"] .caption {
+  left: calc(var(--edge) + clamp(22px, 4vw, 56px));
+  bottom: calc(var(--edge) + clamp(24px, 4vw, 56px));
+  opacity: var(--caption);
+  transform: translateY(calc((1 - var(--caption)) * 28px));
+}
+.section[data-motion="on"]:not([data-caption]) .caption {
+  pointer-events: none;
+}
+
+/* The heading splits around the window and is pushed out by its edges. */
+.section[data-motion="on"] .title {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  font-size: calc(5.4 * var(--u));
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.section[data-motion="on"] .before,
+.section[data-motion="on"] .after {
+  position: absolute;
+  top: 50%;
+  white-space: nowrap;
+  opacity: calc(1 - var(--grow) * 1.25);
+}
+.section[data-motion="on"] .before {
+  right: calc(50% + var(--hw) + var(--gap));
+  transform: translate(calc(var(--hw) - var(--now-w)), -50%);
+}
+.section[data-motion="on"] .after {
+  left: calc(50% + var(--hw) + var(--gap));
+  transform: translate(calc(var(--now-w) - var(--hw)), -50%);
+}
+
+/* Products drift outward and grow as if the camera moves through them. */
+.section[data-motion="on"] .products {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.product {
+  --px: var(--x);
+  --py: var(--y);
+  --pw: var(--w);
+  position: absolute;
+  left: calc(var(--px) * 1%);
+  top: calc(var(--py) * 1%);
+  width: calc(var(--pw) * var(--u));
+  transform: translate(-50%, -50%)
+    translate(
+      calc((var(--px) - 50) * var(--fly) * var(--d) * 1.5vw),
+      calc((var(--py) - 50) * var(--fly) * var(--d) * 1.5 * var(--vh))
+    )
+    rotate(calc(var(--r) * (1 + var(--fly)) * 1deg))
+    scale(calc(1 + var(--fly) * var(--d) * 1.8));
+  opacity: calc(1 - var(--fly) * 0.55);
+  will-change: transform;
+}
+.product img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 12px rgb(26 33 21 / 0.12));
+}
+
+/* Viewfinder corners follow the window edges and fade as it opens. */
+.corner {
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--ink);
+}
+.section[data-motion="on"] .corner {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  opacity: calc(1 - var(--grow) * 3);
+  pointer-events: none;
+  --ox: calc(var(--now-w) + 12px);
+  --oy: calc(var(--now-h) + 12px);
+}
+.topLeft {
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 8px;
+  transform: translate(calc(-1 * var(--ox)), calc(-1 * var(--oy)));
+}
+.topRight {
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 8px;
+  transform: translate(calc(var(--ox) - 100%), calc(-1 * var(--oy)));
+}
+.bottomLeft {
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 8px;
+  transform: translate(calc(-1 * var(--ox)), calc(var(--oy) - 100%));
+}
+.bottomRight {
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 8px;
+  transform: translate(calc(var(--ox) - 100%), calc(var(--oy) - 100%));
+}
+
+/* A camera-style zoom readout: 1× → 2× → 5×. */
+.section[data-motion="on"] .zoomControl {
+  display: flex;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--edge) + 18px);
+  transform: translateX(-50%);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(25 28 33 / 0.58);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: rgb(255 255 255 / 0.78);
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.zoomControl span {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.zoomControl span[data-active] {
+  min-width: 46px;
+  background: rgb(255 255 255 / 0.16);
+  color: var(--aqua);
+}
+
+@media (max-width: 750px) {
+  .section {
+    padding-block: 46px 0;
+  }
+  .window {
+    height: clamp(420px, calc(70 * var(--vh)), 560px);
+  }
+  .caption {
+    left: 22px;
+    right: 22px;
+    bottom: 24px;
+  }
+  .section[data-motion="on"] {
+    /* Portrait phones stack the words above and below the window. */
+    --u: min(1vw, calc(0.8 * var(--vh)));
+    --hw: calc(32 * var(--u));
+    --hh: calc(20 * var(--u));
+    --gap: calc(3.2 * var(--u));
+    --edge: 10px;
+    height: calc(230 * var(--vh));
+  }
+  .section[data-motion="on"] .caption {
+    left: calc(var(--edge) + 20px);
+    right: calc(var(--edge) + 20px);
+    bottom: calc(var(--edge) + 22px);
+  }
+  .section[data-motion="on"] .title {
+    font-size: calc(12 * var(--u));
+  }
+  .section[data-motion="on"] .before {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(50% + var(--hh) + var(--gap));
+    transform: translate(-50%, calc(var(--hh) - var(--now-h)));
+  }
+  .section[data-motion="on"] .after {
+    left: 50%;
+    top: calc(50% + var(--hh) + var(--gap));
+    transform: translate(-50%, calc(var(--now-h) - var(--hh)));
+  }
+  .product {
+    --px: var(--mx, var(--x));
+    --py: var(--my, var(--y));
+    --pw: var(--mw, var(--w));
+  }
+  .section[data-motion="on"] .zoomControl {
+    bottom: auto;
+    top: calc(var(--edge) + 12px);
+  }
+}

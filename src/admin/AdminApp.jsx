@@ -4,6 +4,7 @@ import {
   loadAdminCatalog,
   deleteRecord,
   friendlyError,
+  saveRecord,
 } from "./client";
 import useAdminSession from "./useAdminSession";
 import LoginPage from "./LoginPage";
@@ -12,6 +13,7 @@ import ProductEditor from "./ProductEditor";
 import CategoryManager from "./CategoryManager";
 import HomeSettings from "./HomeSettings";
 import { AdminBrand, AdminSkeleton, DeleteDialog, Notice } from "./ui";
+import { mediaUrls, pruneMedia } from "./images";
 import Icon from "../components/Icon";
 import { UnsavedChangesProvider, useUnsavedChanges } from "./useUnsavedChanges";
 import { AdminMotionContext, usePanelMotion } from "./useAdminMotion";
@@ -75,6 +77,7 @@ function Dashboard({ email }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
   useEffect(() => {
     let active = true;
     setError("");
@@ -89,7 +92,7 @@ function Dashboard({ email }) {
       active = false;
     };
   }, [retry]);
-  async function refresh(text = "Ndryshimet u ruajtën.") {
+  async function refresh(text = "Ndryshimet u ruajtën.", staleMedia = []) {
     setRefreshing(true);
     let nextCatalog;
     let refreshError = "";
@@ -98,6 +101,7 @@ function Dashboard({ email }) {
     } catch {
       refreshError = "Ndryshimi u ruajt, por lista nuk u rifreskua. Provo përsëri.";
     }
+    if (nextCatalog) pruneMedia(staleMedia, nextCatalog);
     transition(() => {
       if (nextCatalog) setCatalog(nextCatalog);
       setError(refreshError);
@@ -123,6 +127,35 @@ function Dashboard({ email }) {
       setEditing(product);
     }, { scroll: true });
   }
+  // Stock changes are the most frequent edit, so the list saves them in place
+  // without opening the editor or resetting search, filters and page.
+  async function toggleAvailable(product) {
+    if (togglingId || refreshing) return;
+    setTogglingId(product.id);
+    setError("");
+    try {
+      const saved = await saveRecord(
+        "products",
+        { available: product.available === false },
+        product,
+      );
+      setCatalog((current) => ({
+        ...current,
+        products: current.products.map((item) =>
+          item.id === saved.id ? saved : item,
+        ),
+      }));
+      setMessage(
+        saved.available
+          ? `${saved.name} është sërish në dispozicion.`
+          : `${saved.name} u shënua jo në dispozicion.`,
+      );
+    } catch (error) {
+      setError(friendlyError(error));
+    } finally {
+      setTogglingId(null);
+    }
+  }
   async function remove() {
     setDeleting(true);
     setDeleteError("");
@@ -131,8 +164,9 @@ function Dashboard({ email }) {
         view === "categories" ? "categories" : "products",
         removing.id,
       );
+      const removed = removing;
       setRemoving(null);
-      await refresh("U fshi nga katalogu.");
+      await refresh("U fshi nga katalogu.", mediaUrls(removed));
     } catch (error) {
       setDeleteError(friendlyError(error));
     } finally {
@@ -223,7 +257,7 @@ function Dashboard({ email }) {
                   key={editing.id || "new"}
                   product={editing.id ? editing : null}
                   categories={catalog.categories}
-                  onSaved={() => refresh()}
+                  onSaved={(staleMedia) => refresh(undefined, staleMedia)}
                   onCancel={() => transition(() => setEditing(null), { scroll: true })}
                   onDelete={(product) => {
                     setDeleteError("");
@@ -236,13 +270,15 @@ function Dashboard({ email }) {
                   categories={catalog.categories}
                   onEdit={edit}
                   onCreate={() => edit({})}
+                  onToggleAvailable={toggleAvailable}
+                  pending={togglingId}
                 />
               )
             ) : view === "categories" ? (
               <CategoryManager
                 key={revision}
                 {...catalog}
-                onSaved={() => refresh()}
+                onSaved={(staleMedia) => refresh(undefined, staleMedia)}
                 onDelete={(category) => {
                   setDeleteError("");
                   setRemoving(category);
@@ -252,7 +288,7 @@ function Dashboard({ email }) {
               <HomeSettings
                 key={revision}
                 {...catalog}
-                onSaved={() => refresh()}
+                onSaved={(staleMedia) => refresh(undefined, staleMedia)}
               />
             )}
           </main>

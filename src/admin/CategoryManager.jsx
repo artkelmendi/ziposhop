@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { friendlyError, saveRecord, slugify } from "./client";
-import { removeUploads, uploadImages } from "./images";
+import { mediaUrls, removeUploads, uploadImages } from "./images";
 import ImagePicker from "./ImagePicker";
 import { Notice, Photo } from "./ui";
 import Icon from "../components/Icon";
@@ -126,7 +126,11 @@ function CategoryForm({ category, onCancel, onSaved, onDelete }) {
         category.id ? category : null,
       );
       markSaved();
-      await onSaved();
+      // Categories keep full-size images only, so their thumbnails and replaced images are cleaned up.
+      await onSaved([
+        ...mediaUrls(category),
+        ...result.images.map((image) => image.thumbnail),
+      ]);
     } catch (error) {
       await removeUploads(uploaded);
       setError(friendlyError(error));

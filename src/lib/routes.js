@@ -18,8 +18,9 @@ export function cleanPath(pathname) {
   return pathname;
 }
 
+// Unknown addresses get a real "not found" page instead of silently showing the home page.
 export function pageForPath(pathname) {
-  return Object.entries(pagePaths).find(([, path]) => path === cleanPath(pathname))?.[0] || "home";
+  return Object.entries(pagePaths).find(([, path]) => path === cleanPath(pathname))?.[0] || "notfound";
 }
 
 // Keep old bookmarks and password recovery links working without a second request.

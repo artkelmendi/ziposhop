@@ -11,11 +11,12 @@ import CatalogPage from "./pages/CatalogPage";
 import ContactPage from "./pages/ContactPage";
 import FaqPage from "./pages/FaqPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import PrivacyConsent from "./components/PrivacyConsent";
 import { pageForPath } from "./lib/routes";
 import { preloadCategoryImage } from "./lib/categoryImages";
 
-const pages = { home: HomePage, catalog: CatalogPage, contact: ContactPage, faq: FaqPage, privacy: PrivacyPage };
+const pages = { home: HomePage, catalog: CatalogPage, contact: ContactPage, faq: FaqPage, privacy: PrivacyPage, notfound: NotFoundPage };
 
 function PageEntry({ children, location, title }) {
   const introCovered = useIntroCovered();
@@ -66,7 +67,8 @@ export default function App() {
       : page === "catalog"
         ? (category?.name || "Produktet") + " — ZIPO Mobil Shop"
         : page === "faq" ? "Pyetje të shpeshta — ZIPO Mobil Shop"
-          : page === "privacy" ? "Privatësia dhe cookies — ZIPO Mobil Shop" : "Kontakti — ZIPO Mobil Shop";
+          : page === "privacy" ? "Privatësia dhe cookies — ZIPO Mobil Shop"
+            : page === "contact" ? "Kontakti — ZIPO Mobil Shop" : "Faqja nuk u gjet — ZIPO Mobil Shop";
   useEffect(() => {
     setLeaving(false);
   }, [location]);
@@ -93,7 +95,7 @@ export default function App() {
     setLeaving(true);
     timer.current = setTimeout(() => navigate(to), 180);
   }
-  const Page = pages[page];
+  const Page = pages[page] || NotFoundPage;
   const routeKey =
     page +
     "-" +

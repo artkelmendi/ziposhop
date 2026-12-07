@@ -8,6 +8,8 @@ export default function ProductList({
   categories,
   onEdit,
   onCreate,
+  onToggleAvailable,
+  pending,
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -122,11 +124,19 @@ export default function ProductList({
                         >
                           {product.published ? "Publikuar" : "Draft"}
                         </span>
-                        {!product.available && (
-                          <small className={styles.unavailable}>
-                            Jo në dispozicion
-                          </small>
-                        )}
+                        <button
+                          type="button"
+                          role="switch"
+                          className={styles.stockSwitch}
+                          aria-checked={product.available !== false}
+                          aria-label={`Në dispozicion: ${product.name}`}
+                          title="Ndrysho disponueshmërinë pa hapur produktin"
+                          disabled={pending === product.id}
+                          onClick={() => onToggleAvailable(product)}
+                        >
+                          <span className={styles.stockTrack} aria-hidden="true" />
+                          {product.available !== false ? "Në dispozicion" : "Jo në dispozicion"}
+                        </button>
                       </td>
                       <td>
                         <button

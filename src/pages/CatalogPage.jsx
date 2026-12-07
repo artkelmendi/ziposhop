@@ -9,9 +9,49 @@ import ProductLoading from "../components/ProductLoading";
 import Icon from "../components/Icon";
 import { useCatalog, useCategory } from "../data/CatalogContext";
 import ProductPage from "./ProductPage";
+import { summary, usePageMeta } from "../lib/pageMeta";
 import "./CatalogPage.css";
 
 const PAGE_SIZE = 24;
+// Products without a price stay last in both price orders.
+function byPrice(direction) {
+  return (a, b) => {
+    const x = a.price ?? null;
+    const y = b.price ?? null;
+    if (x === null || y === null) return (x === null) - (y === null);
+    return (Number(x) - Number(y)) * direction;
+  };
+}
+const sortOptions = [
+  ["", "Të rekomanduarat", null],
+  ["cmimi", "Më të lirat", byPrice(1)],
+  ["cmimi-zbrites", "Më të shtrenjtat", byPrice(-1)],
+  ["emri", "Emri A–Z", (a, b) => a.name.localeCompare(b.name, "sq")],
+];
+
+function SortControl() {
+  const [params, setParams] = useSearchParams();
+  const value = sortOptions.some(([key]) => key === params.get("rendit")) ? params.get("rendit") : "";
+  function change(event) {
+    const next = new URLSearchParams(params);
+    if (event.target.value) next.set("rendit", event.target.value);
+    else next.delete("rendit");
+    next.delete("faqja");
+    setParams(next, { replace: true });
+  }
+  return (
+    <label className="catalog-sort">
+      <span className="sr-only">Rendit produktet</span>
+      <select value={value} onChange={change}>
+        {sortOptions.map(([key, label]) => (
+          <option key={key} value={key}>{label}</option>
+        ))}
+      </select>
+      <Icon name="chevronDown" />
+    </label>
+  );
+}
+
 function normalize(value) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
@@ -45,11 +85,13 @@ function CatalogSearch({ value, onChange }) {
 function CatalogResults({ results, category, onClear }) {
   const { loading, error, refresh } = useCatalog();
   const [params, setParams] = useSearchParams();
+  const sorter = sortOptions.find(([key]) => key === params.get("rendit"))?.[2];
+  const ordered = sorter ? [...results].sort(sorter) : results;
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const requestedPage = Number(params.get("faqja") || 1);
   const currentPage = Number.isSafeInteger(requestedPage)
     ? Math.min(pageCount, Math.max(1, requestedPage)) : 1;
-  const visible = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const visible = ordered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   function changePage(page) {
     const next = new URLSearchParams(params);
     if (page === 1) next.delete("faqja");
@@ -63,7 +105,10 @@ function CatalogResults({ results, category, onClear }) {
         <p className="catalog-status" role="status">
           {loading ? "Duke ngarkuar produktet…" : `${results.length} ${results.length === 1 ? "produkt" : "produkte"}`}
         </p>
-        <CategoryFilter category={category} />
+        <div className="catalog-tools">
+          {results.length > 1 && <SortControl />}
+          <CategoryFilter category={category} />
+        </div>
       </div>
       {loading ? <ProductLoading /> : error ? (
         <div className="empty-state">
@@ -110,6 +155,7 @@ function CategoryDirectory() {
   function search(value) {
     const next = new URLSearchParams();
     if (value) next.set("q", value);
+    if (value && params.get("rendit")) next.set("rendit", params.get("rendit"));
     setParams(next, { replace: true });
   }
   return (
@@ -150,6 +196,7 @@ function CategoryDirectory() {
 function CategoryProducts({ category }) {
   const { products } = useCatalog();
   const results = products.filter(product => product.category === category.id);
+  usePageMeta({ description: summary(category.description) });
   return (
     <div className="wrap catalog-main category-screen">
       <nav className="breadcrumb" aria-label="Vendndodhja">

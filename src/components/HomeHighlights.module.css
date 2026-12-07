@@ -38,6 +38,8 @@
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(2px 12px 7px #30392a13);
+  /* --drift runs from -1 (entering) to 1 (leaving), set by FeaturedProduct.jsx. */
+  transform: translateY(calc(var(--drift, 0) * -26px)) rotate(calc(var(--drift, 0) * 3deg));
 }
 .featureCopy {
   padding-block: 10px;
