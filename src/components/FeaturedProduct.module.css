@@ -1,0 +1,159 @@
+.feature {
+  min-height: clamp(440px, 38vw, 540px);
+}
+.copy h2 {
+  color: var(--action);
+  font-size: 1.12rem;
+  letter-spacing: -0.005em;
+}
+.copy h3 {
+  margin-top: 8px;
+  font-size: clamp(2rem, 3.7vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+  margin-top: 22px;
+}
+.specs dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.specs dd {
+  font-weight: 600;
+}
+.price {
+  margin-top: 22px !important;
+  color: var(--ink) !important;
+  font-size: 1.65rem !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.copy :global(.split-actions) {
+  margin-top: 18px;
+}
+/* The light half takes its colour from the photo that stands on it. */
+.stage {
+  --deep: #a9c3cf;
+  --pale: #e3eef3;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(90% 90% at 50% 34%, var(--pale), var(--deep) 100%);
+}
+@supports (color: oklch(0.9 0.02 230)) {
+  .stage {
+    --pale: oklch(0.95 calc(var(--light-amount, 0.012) * 1.1) var(--light-hue, 225));
+    --deep: oklch(0.77 calc(var(--light-amount, 0.012) * 2.3) var(--light-hue, 225));
+  }
+}
+.link {
+  position: absolute;
+  inset: 0;
+}
+.link > span {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  padding: 0;
+}
+.photo {
+  position: absolute !important;
+  inset: 9% 12% 11%;
+}
+.photo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2.6%;
+  width: 52%;
+  aspect-ratio: 10;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(14 26 36 / 0.36), rgb(14 26 36 / 0.12) 56%, transparent);
+  transform: translateX(-50%);
+}
+.link .photo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 9px), 0);
+  transition: opacity 0.35s ease;
+}
+.stage[data-cut="studio"] .photo {
+  mix-blend-mode: multiply;
+}
+.stage[data-cut="studio"] .photo::before,
+.stage[data-cut="photo"] .photo::before {
+  display: none;
+}
+.stage[data-cut="photo"] .photo img {
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 14px;
+}
+.options {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 100px;
+  background: var(--paper);
+  transform: translateX(-50%);
+}
+.options button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: box-shadow 0.25s;
+}
+.options button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.options i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(20 30 40 / 0.16);
+}
+.options img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    animation: stand 0.9s var(--glide);
+  }
+  @keyframes stand {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+}
+@media (max-width: 750px) {
+  .stage {
+    order: -1;
+    height: clamp(300px, 86vw, 440px);
+  }
+  .copy :global(.btn) {
+    flex: 1 1 auto;
+    padding-inline: 20px;
+  }
+}

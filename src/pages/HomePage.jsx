@@ -1,62 +1,51 @@
-import Hero from "../components/Hero";
-import StudioHero from "../components/StudioHero";
-import { useSearchParams } from "react-router-dom";
+import HeroSlider from "../components/HeroSlider";
+import CategoryRow from "../components/CategoryRow";
 import Collection from "../components/Collection";
 import FeaturedProduct from "../components/FeaturedProduct";
+import CategoryRail, { useFullCategories } from "../components/CategoryRails";
 import ServicesSection from "../components/ServicesSection";
-import InstagramSection from "../components/InstagramSection";
-import VisitShop from "../components/VisitShop";
 import CloseUp from "../components/CloseUp";
+import VisitShop from "../components/VisitShop";
+import Connect from "../components/Connect";
 import ScrollReveal from "../components/ScrollReveal";
-import RevealTitle from "../components/RevealTitle";
 import AppLink from "../components/AppLink";
-import CategoryCard from "../components/CategoryCard";
 import Icon from "../components/Icon";
 import { useCatalog } from "../data/CatalogContext";
+
+// Rows of products appear by themselves once a category has enough of them, and take
+// turns with the larger sections so that two rows never follow each other.
 export default function HomePage() {
-  const { categories, loading, error, refresh } = useCatalog();
-  const [params] = useSearchParams();
-  const classic = params.get("hero") === "classic";
+  const { loading, error, refresh } = useCatalog();
+  const [first, second, ...rest] = useFullCategories();
   return (
     <>
-      {classic ? <Hero /> : <StudioHero />}
-      <section
-        className="wrap categories-section"
-        id="kategorite"
-        aria-labelledby="categories-title"
-      >
+      <HeroSlider />
+      <section className="wrap section" id="kategorite" aria-labelledby="categories-title">
         <div className="section-heading">
-          <RevealTitle id="categories-title">Eksploro kategoritë</RevealTitle>
-          <AppLink
-            className="section-link"
-            to="/produktet/"
-            aria-label="Të gjitha produktet"
-          >
-            <span>
-              Të gjitha<span className="long-link-label"> produktet</span>
-            </span>
-            <Icon name="grid" />
+          <h2 id="categories-title">Eksploro kategoritë</h2>
+          <AppLink className="text-link" to="/produktet/" aria-label="Të gjitha produktet">
+            <span>Të gjitha<span className="long-word"> produktet</span></span> <Icon name="arrow" />
           </AppLink>
         </div>
-        {error && <div role="alert"><p>{error}</p><button className="btn btn-outline" onClick={refresh}>Provo përsëri</button></div>}
-        <ScrollReveal className="category-grid" ready={!loading}>
-          {categories.map((cat, i) => (
-            <CategoryCard key={cat.id} category={cat} compact order={i} />
-          ))}
-        </ScrollReveal>
+        {error && (
+          <div role="alert">
+            <p>{error}</p>
+            <button className="btn btn-outline" onClick={refresh}>Provo përsëri</button>
+          </div>
+        )}
+        <CategoryRow />
       </section>
       <ScrollReveal ready={!loading}>
         <Collection />
       </ScrollReveal>
-      <ScrollReveal ready={!loading}>
-        <FeaturedProduct />
-      </ScrollReveal>
+      <FeaturedProduct />
+      {first && <CategoryRail group={first} />}
       <ServicesSection />
-      <VisitShop />
+      {second && <CategoryRail group={second} />}
       <CloseUp />
-      <ScrollReveal>
-        <InstagramSection />
-      </ScrollReveal>
+      {rest.map((group) => <CategoryRail key={group.category.id} group={group} />)}
+      <VisitShop />
+      <Connect />
     </>
   );
 }

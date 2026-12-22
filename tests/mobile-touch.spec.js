@@ -80,7 +80,7 @@ test("real phone swipes transfer velocity, block vertical drift and keep taps wo
   await expect(rail).toHaveAttribute("data-motion", "auto");
   const target = await rail.evaluate(node => [...node.querySelectorAll(".product-card")].map(link => {
     const box = link.getBoundingClientRect();
-    return { x: box.x + box.width / 2, y: box.y + 80, href: link.getAttribute("href") };
+    return { x: box.x + box.width / 2, y: box.y + 80, href: link.querySelector(".product-link").getAttribute("href") };
   }).find(link => link.x > 40 && link.x < innerWidth - 40 && link.y > 130 && link.y < innerHeight - 30));
   expect(target).toBeTruthy();
   await page.touchscreen.tap(target.x, target.y);

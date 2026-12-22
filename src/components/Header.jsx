@@ -4,41 +4,46 @@ import AppLink from "./AppLink";
 import Brand from "./Brand";
 import CategoryNav from "./CategoryNav";
 import Icon from "./Icon";
+import InfoLine from "./InfoLine";
+import Media from "./Media";
+import Search from "./Search";
 import styles from "./Header.module.css";
+import { useCatalog } from "../data/CatalogContext";
+import { catalogUrl, store } from "../data/store";
+import { categoryPhoto } from "../lib/categoryImages";
 import { pageForPath } from "../lib/routes";
+
 const links = [
-  { to: "/", label: "Ballina", page: "home" },
-  { to: "/produktet/", label: "Produktet", page: "catalog" },
-  { to: "/pyetje/", label: "Pyetje të shpeshta", page: "faq" },
-  { to: "/kontakti/", label: "Kontakti", page: "contact" },
+  { to: "/", label: "Ballina", page: "home", icon: "home" },
+  { to: "/produktet/", label: "Produktet", page: "catalog", icon: "grid" },
+  { to: "/pyetje/", label: "Pyetje të shpeshta", page: "faq", icon: "help" },
+  { to: "/kontakti/", label: "Kontakti", page: "contact", icon: "pin" },
 ];
+
 export default function Header({ loading }) {
   const location = useLocation();
-  const [open, setOpen] = useState(false);
+  const { categories, products } = useCatalog();
+  // Only one layer hangs from the header at a time: "menu", "search" or "category".
+  const [layer, setLayer] = useState(null);
   const header = useRef(null);
   const toggle = useRef(null);
+  const open = layer === "menu";
   const current = pageForPath(location.pathname);
-  const searchTarget = current === "catalog" &&
-    new URLSearchParams(location.search).has("q")
-    ? `/produktet/${location.search}#kerko`
-    : "/produktet/#kerko";
+
   useEffect(() => {
-    setOpen(false);
+    setLayer(null);
   }, [location]);
   useEffect(() => {
     function closeOutside(event) {
-      if (!header.current?.contains(event.target)) setOpen(false);
+      if (!header.current?.contains(event.target)) setLayer(null);
     }
     function escape(event) {
-      if (event.key === "Escape" && toggle.current?.getAttribute("aria-expanded") === "true") {
-        setOpen(false);
-        toggle.current?.focus();
-      }
+      if (event.key !== "Escape") return;
+      if (toggle.current?.getAttribute("aria-expanded") === "true") toggle.current.focus();
+      setLayer(null);
     }
     const desktop = matchMedia("(min-width:751px)");
-    const resize = () => {
-      if (desktop.matches) setOpen(false);
-    };
+    const resize = () => setLayer(null);
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", escape);
     desktop.addEventListener("change", resize);
@@ -48,57 +53,47 @@ export default function Header({ loading }) {
       desktop.removeEventListener("change", resize);
     };
   }, []);
-  function renderLink(link, mobile, order = 0) {
-    return (
-      <AppLink
-        key={link.page}
-        to={link.to}
-        className={mobile ? styles.mobileLink : styles.desktopLink}
-        aria-current={current === link.page ? "page" : undefined}
-        style={mobile ? { "--nav-order": order } : undefined}
-        onClick={() => setOpen(false)}
-      >
-        {link.label}
-      </AppLink>
-    );
-  }
+
   return (
-    <header
-      className={styles.header}
-      ref={header}
-      data-loading={loading || undefined}
-    >
-      <div className={styles.inner}>
-        <Brand />
-        <nav className={styles.desktopNav} aria-label="Navigimi kryesor">
-          {links.slice(1).map((link) => renderLink(link, false))}
-        </nav>
-        <div className={styles.tools}>
-          <AppLink
-            to={searchTarget}
-            className={styles.iconButton}
-            aria-label="Kërko në katalog"
-          >
-            <Icon name="search" />
-          </AppLink>
-          <span className={styles.divider} />
-          <AppLink to="/kontakti/" className={styles.location}>
-            <Icon name="pin" /> Pejë, Kosovë
-          </AppLink>
-          <button
-            ref={toggle}
-            type="button"
-            className={[styles.iconButton, styles.toggle].join(" ")}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "Mbyll menunë" : "Hap menunë"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            <span className={styles.toggleGlyph} aria-hidden="true"><span /><span /></span>
-          </button>
+    <header className={styles.header} ref={header} data-loading={loading || undefined} data-layer={layer || undefined}>
+      <InfoLine />
+      <div className={styles.row}>
+        <div className={`wrap ${styles.inner}`}>
+          <Brand />
+          <Search
+            open={layer === "search"}
+            onOpen={() => setLayer("search")}
+            onClose={() => setLayer((value) => (value === "search" ? null : value))}
+          />
+          <div className={styles.tools}>
+            <a className={styles.phone} href={store.phoneHref}>
+              <Icon name="phone" />
+              <span>{store.phone}</span>
+            </a>
+            <a className={`btn btn-main ${styles.whatsapp}`} href={store.whatsapp} target="_blank" rel="noopener">
+              <Icon name="message" />
+              WhatsApp
+            </a>
+            <button
+              ref={toggle}
+              type="button"
+              className={styles.toggle}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? "Mbyll menunë" : "Hap menunë"}
+              onClick={() => setLayer(open ? null : "menu")}
+            >
+              <span className={styles.toggleGlyph} aria-hidden="true"><span /><span /></span>
+            </button>
+          </div>
         </div>
       </div>
-      <CategoryNav onNavigate={() => setOpen(false)} />
+      <CategoryNav
+        open={layer === "category"}
+        onOpen={() => setLayer("category")}
+        onClose={() => setLayer((value) => (value === "category" ? null : value))}
+        onNavigate={() => setLayer(null)}
+      />
       <nav
         id="mobile-nav"
         className={styles.mobileNav}
@@ -107,8 +102,42 @@ export default function Header({ loading }) {
         aria-hidden={!open}
         inert={!open}
       >
-        {links.map((link, index) => renderLink(link, true, index))}
+        <ul className={styles.mobileCategories}>
+          {categories.map((category, index) => (
+            <li key={category.id} style={{ "--nav-order": index }}>
+              <AppLink to={catalogUrl(category.id)}>
+                <span className={styles.mobilePhoto}>
+                  {open && <Media src={categoryPhoto(category, products)} eager />}
+                </span>
+                {category.name}
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+        {links.map((link, index) => (
+          <AppLink
+            key={link.page}
+            to={link.to}
+            className={styles.mobileLink}
+            aria-current={current === link.page ? "page" : undefined}
+            style={{ "--nav-order": categories.length + index }}
+            onClick={() => setLayer(null)}
+          >
+            <Icon name={link.icon} />
+            {link.label}
+          </AppLink>
+        ))}
+        <a
+          className={`btn btn-main ${styles.mobileWhatsapp}`}
+          href={store.whatsapp}
+          target="_blank"
+          rel="noopener"
+        >
+          <Icon name="message" />
+          Na shkruaj në WhatsApp
+        </a>
       </nav>
+      <div className={styles.shade} aria-hidden="true" onPointerDown={() => setLayer(null)} />
     </header>
   );
 }

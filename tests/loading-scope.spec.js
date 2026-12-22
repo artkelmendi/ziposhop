@@ -18,8 +18,10 @@ test("home and catalog headings render before the database without page skeleton
     await expect(page.locator("h1")).toHaveText("Për çdo ditëPër çdo lëvizje");
     await expect(page.locator(".skeleton")).toHaveCount(0);
     await page.getByRole("link", { name: "Zbulo produktet", exact: true }).click();
-    await expect(page.locator("h1")).toHaveText("Katalogu i produkteve");
-    await expect(page.locator(".skeleton")).toHaveCount(0);
+    await expect(page.locator("h1")).toHaveText("Të gjitha produktet");
+    // Only the products themselves are waited for.
+    await expect(page.locator(".products-loading .skeleton-card")).toHaveCount(4);
+    await expect(page.locator(".skeleton:not(.products-loading *)")).toHaveCount(0);
     await page.locator("h1").evaluate(node => { window.catalogTitle = node; });
     await expect(page.locator("footer a[href$='admin.html']")).toHaveCount(0);
   } finally { release(); }

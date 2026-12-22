@@ -1,4 +1,4 @@
-import AppLink from "../components/AppLink";
+import Breadcrumb from "../components/Breadcrumb";
 import { usePrivacy } from "../components/PrivacyConsent";
 import { store } from "../data/store";
 import styles from "./PrivacyPage.module.css";
@@ -6,11 +6,11 @@ import styles from "./PrivacyPage.module.css";
 export default function PrivacyPage() {
   const { choice, showSettings } = usePrivacy();
   return (
-    <article className={`wrap ${styles.page}`}>
-      <nav className="breadcrumb" aria-label="Vendndodhja"><AppLink to="/">Ballina</AppLink><span>/</span>Privatësia</nav>
+    <article className="wrap catalog-main">
+      <Breadcrumb current="Privatësia" />
       <div className={styles.copy}>
-        <h1>Privatësia dhe cookies</h1>
-        <p className={styles.lead}>Të dhënat tuaja dhe zgjedhjet që kontrolloni në faqen e ZIPO Mobil Shop.</p>
+        <h1 className="page-title">Privatësia dhe cookies</h1>
+        <p className="page-lead">Të dhënat tuaja dhe zgjedhjet që kontrolloni në faqen e ZIPO Mobil Shop.</p>
         <section>
           <h2>Çfarë ruajmë në pajisjen tuaj</h2>
           <p>Katalogu mund të shfletohet pa llogari. Aktualisht nuk përdorim cookies për reklama, analiza të vizitave ose ndjekje në faqe të tjera. Ruajtja lokale në shfletues përdoret për këto qëllime:</p>

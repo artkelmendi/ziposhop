@@ -11,8 +11,8 @@
   border-radius: inherit;
 }
 .skeleton {
-  --skeleton-base: #e5e7eb;
-  --skeleton-glint: #f1f2f4;
+  --skeleton-base: #e6eaed;
+  --skeleton-glint: #f3f5f7;
   display: block;
   pointer-events: none;
 }
@@ -58,29 +58,28 @@
   display: block;
   border-radius: 4px;
 }
+.skeleton-card {
+  padding: 14px 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
 .skeleton-photo {
   width: 100%;
-  aspect-ratio: 1.24;
-  border-radius: 14px !important;
+  aspect-ratio: 1.02;
+  border-radius: 10px !important;
 }
 .skeleton-label {
-  width: 30%;
-  height: 0.97rem;
+  width: 72%;
+  height: 1.05rem;
   margin-top: 16px;
 }
 .skeleton-title {
-  width: 68%;
-  height: clamp(1.34rem, 1.77vw, 1.8rem);
-  margin-top: 4px;
+  width: 44%;
+  height: 1.3rem;
+  margin-top: 12px;
 }
 .products-loading {
   animation: skeleton-threshold 200ms step-end both;
-}
-.products-loading.detail-layout {
-  min-height: 400px;
-}
-.products-loading > .detail-photo {
-  border-radius: 14px;
 }
 .skeleton-dismiss {
   animation: skeleton-dismiss 360ms ease-out forwards;
@@ -98,11 +97,7 @@
   @keyframes media-reveal {
     from {
       opacity: 0;
-      translate: 0 10px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
+      scale: 0.96;
     }
   }
   .route-out main {
@@ -110,49 +105,8 @@
   }
   @keyframes route-out {
     to {
-      opacity: 0.4;
-      translate: 0 -14px;
-      scale: 0.99;
+      opacity: 0;
     }
-  }
-}
-.hero-single > img {
-  width: 82%;
-  height: 90%;
-  position: absolute;
-  left: 50%;
-  top: 49.5%;
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-}
-.hero[data-slide="1"] .hero-single > img {
-  width: 65%;
-  height: 80%;
-  transform: translate(-50%, -50%) rotate(8deg);
-}
-.hero[data-slide="2"] .hero-single > img {
-  height: 80%;
-  width: 79%;
-}
-@media (max-width: 750px) {
-  .hero-single > img {
-    height: 79%;
-    width: 98%;
-    top: 48%;
-  }
-}
-@media (max-width: 520px) {
-  .hero-single > img {
-    height: 98%;
-    width: 88%;
-    top: 50%;
-  }
-  .hero[data-slide="1"] .hero-single > img,
-  .hero[data-slide="2"] .hero-single > img {
-    height: 90%;
-  }
-  .skeleton-label {
-    margin-top: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

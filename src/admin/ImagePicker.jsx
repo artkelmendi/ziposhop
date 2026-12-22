@@ -112,7 +112,8 @@ export default function ImagePicker({ images, onChange, max = 6, disabled }) {
         }}
       />
       <p className={styles.hint}>
-        Fotoja e parë shfaqet në katalog. Fotot optimizohen kur ruan.
+        Fotoja e parë shfaqet në katalog. Më së miri duken fotot me sfond të
+        bardhë ose pa sfond. Kur ruan, hapësira bosh rreth produktit pritet vetë.
       </p>
       {error && (
         <p className={styles.error} role="alert">

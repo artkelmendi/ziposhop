@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resolvePath, useLocation, useNavigate } from "react-router-dom";
 import { NavigationContext } from "./components/AppLink";
 import Header from "./components/Header";
@@ -15,6 +15,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import PrivacyConsent from "./components/PrivacyConsent";
 import { pageForPath } from "./lib/routes";
 import { preloadCategoryImage } from "./lib/categoryImages";
+import { morphPhoto, photoToMorph } from "./lib/photoMorph";
 
 const pages = { home: HomePage, catalog: CatalogPage, contact: ContactPage, faq: FaqPage, privacy: PrivacyPage, notfound: NotFoundPage };
 
@@ -54,6 +55,7 @@ export default function App() {
   const navigate = useNavigate();
   const [leaving, setLeaving] = useState(false);
   const timer = useRef(null);
+  const shown = useRef(null);
   const page = pageForPath(location.pathname);
   const params = new URLSearchParams(location.search);
   const productId = params.get("produkt");
@@ -73,7 +75,11 @@ export default function App() {
     setLeaving(false);
   }, [location]);
   useEffect(() => () => clearTimeout(timer.current), []);
-  function transition(to) {
+  useLayoutEffect(() => {
+    shown.current?.();
+    shown.current = null;
+  }, [location]);
+  function transition(to, link) {
     clearTimeout(timer.current);
     preloadCategoryImage(to);
     const destination = resolvePath(to, location.pathname);
@@ -92,19 +98,19 @@ export default function App() {
       navigate(to);
       return;
     }
+    const photo = photoToMorph(link, destination);
+    if (photo) {
+      morphPhoto(photo, () => new Promise((resolve) => {
+        shown.current = resolve;
+        navigate(to);
+      }));
+      return;
+    }
     setLeaving(true);
     timer.current = setTimeout(() => navigate(to), 180);
   }
   const Page = pages[page] || NotFoundPage;
-  const routeKey =
-    page +
-    "-" +
-    (productId ||
-      categoryId ||
-      "directory") +
-    (page === "home"
-      ? "-" + (new URLSearchParams(location.search).get("hero") || "studio")
-      : "");
+  const routeKey = page + "-" + (productId || categoryId || "directory");
   return (
     <NavigationContext.Provider value={transition}>
       <a className="skip-link" href="#kryesore">

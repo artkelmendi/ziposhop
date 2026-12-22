@@ -2,7 +2,6 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import AppLink from "./AppLink";
 import Icon from "./Icon";
 import Media from "./Media";
-import RevealTitle from "./RevealTitle";
 import { imageUrl } from "../lib/backend";
 import { catalogUrl, store } from "../data/store";
 import styles from "./ServicesSection.module.css";
@@ -18,7 +17,7 @@ const services = [
   },
   {
     id: "levizje",
-    label: "Transport elektrik",
+    label: "Transport",
     title: ["Transport elektrik"],
     description: "Motorë dhe trotineta elektrike për lëvizjet e përditshme.",
     action: "Motorë elektrikë",
@@ -106,6 +105,9 @@ export default function ServicesSection() {
           ? Math.max(0, Math.min(1, (pinTop + heights[index] - next) / heights[index]))
           : 0;
         panel.style.setProperty("--covered", covered.toFixed(4));
+        // 0 while the panel is still below the screen, 1 once it sits in its place.
+        const arrived = reduced.matches ? 1 : (innerHeight - positions[index]) / Math.max(1, innerHeight - pinTop);
+        panel.style.setProperty("--arrived", Math.max(0, Math.min(1, arrived)).toFixed(4));
       });
     }
     function schedule() {
@@ -147,7 +149,7 @@ export default function ServicesSection() {
 
   return (
     <section className={`wrap ${styles.section}`} id="sherbimet" ref={root} aria-labelledby="services-title">
-      <RevealTitle id="services-title">Çfarë ofrojmë</RevealTitle>
+      <h2 className="section-title" id="services-title">Çfarë ofrojmë</h2>
       <div className={styles.dock}>
         <nav className={styles.tabs} aria-label="Shërbimet ZIPO" style={{ "--active": active }}>
           <span className={styles.indicator} aria-hidden="true" />
@@ -188,7 +190,7 @@ export default function ServicesSection() {
                 <p>{service.description}</p>
                 {service.message ? (
                   <a
-                    className={`btn btn-dark ${styles.action}`}
+                    className={`btn btn-light ${styles.action}`}
                     href={`${store.whatsapp}?text=${encodeURIComponent(service.message)}`}
                     target="_blank"
                     rel="noopener"
@@ -197,7 +199,7 @@ export default function ServicesSection() {
                   </a>
                 ) : (
                   <div className={styles.actions}>
-                    <AppLink className="btn btn-dark" to={service.to}>
+                    <AppLink className="btn btn-light" to={service.to}>
                       {service.action}<Icon name="arrow" />
                     </AppLink>
                     {service.secondary && (

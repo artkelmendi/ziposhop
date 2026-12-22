@@ -1,37 +1,48 @@
 import { test, expect } from "./fixtures";
 
-// The closed mobile menu is intentionally inert; only content left inert by the intro counts.
-const liveInert = "[inert]:not(#mobile-nav)";
+// Closed menus and waiting banner slides are inert on purpose; only the page behind the intro counts.
+const liveInert = "[data-intro-covered], [inert]:has(#kryesore)";
 
 for (const width of [440, 1440]) {
   test(`logo intro reveals the loaded page once per session at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 956 });
+    // Every frame is noted down, so a busy computer cannot make the test miss a phase.
+    await page.addInitScript(() => {
+      window.introFrames = [];
+      const note = () => {
+        const intro = document.querySelector("[data-brand-intro]");
+        const heading = document.querySelector("#kryesore h1");
+        if (intro && heading) window.introFrames.push({
+          phase: intro.dataset.phase,
+          covered: Boolean(document.querySelector("[data-intro-covered]")?.inert),
+          letter: intro.querySelector("path").getAnimations().length,
+          heading: getComputedStyle(heading).animationPlayState,
+          entering: document.querySelector("#kryesore").classList.contains("page-entering"),
+        });
+        requestAnimationFrame(note);
+      };
+      requestAnimationFrame(note);
+    });
     await page.goto("/");
     const intro = page.locator("[data-brand-intro]");
-    await expect(intro).toHaveAttribute("data-phase", "covered");
-    await expect(page.locator("[data-intro-covered]")).toHaveAttribute(
-      "inert",
-      "",
-    );
-    const letter = intro.locator("path").first();
-    expect(await letter.evaluate((node) => node.getAnimations().length)).toBe(
-      2,
-    );
     const hero = page.locator('[aria-label="Zbulo koleksionin ZIPO"]');
-    await expect(hero.locator("img")).toHaveCount(7);
-    const heading = hero.locator("h1 span").first();
-    await expect(heading).toHaveCSS("animation-play-state", "paused");
-    await expect(intro).toHaveAttribute("data-phase", "opening");
-    await expect(heading).toHaveCSS("animation-play-state", "running");
-    await expect(page.locator("main")).toHaveClass("page-entering");
+    await expect(hero.locator("article").first().locator("img")).toHaveCount(6);
     await expect(intro).toHaveCount(0);
+    const frames = await page.evaluate(() => window.introFrames);
+    const covered = frames.filter((frame) => frame.phase === "covered");
+    const opening = frames.filter((frame) => frame.phase === "opening");
+    expect(covered.length).toBeGreaterThan(0);
+    expect(covered.every((frame) => frame.covered && frame.heading === "paused")).toBe(true);
+    expect(Math.max(...covered.map((frame) => frame.letter))).toBe(2);
+    expect(opening.length).toBeGreaterThan(0);
+    expect(opening.at(-1)).toMatchObject({ covered: false, heading: "running", entering: true });
     await expect(page.locator(liveInert)).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.style.overflow),
     ).toBe("");
-    await hero.getByRole("link", { name: "Zbulo produktet" }).click();
+    await hero.locator("article").first().getByRole("link", { name: "Zbulo produktet" }).click();
     await expect(page.locator(".category-directory-grid a")).toHaveCount(5);
     await expect(intro).toHaveCount(0);
     await page.reload();

@@ -39,6 +39,8 @@ export const test = base.extend({
       const savedAt = Date.now();
       localStorage.setItem("zipo:privacy-choice", JSON.stringify({ version: 1, preferences: true, savedAt, expiresAt: savedAt + 180 * 86400000 }));
     });
+    // No other backend may be reached, even if a build with real settings is served by mistake.
+    await page.route(/^https:\/\/[^/]*\.supabase\.co\//, (route) => route.abort());
     const catalog = fixtureCatalog();
     await page.route("https://zipo-test.supabase.co/**", async (route) => {
       const path = new URL(route.request().url()).pathname;

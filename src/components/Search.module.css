@@ -1,0 +1,228 @@
+.search {
+  position: relative;
+  min-width: 0;
+}
+.field {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding-right: 4px;
+  border: 1px solid #87929b;
+  border-radius: 100px;
+  background: var(--paper);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.field:focus-within {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--aqua);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 20px;
+  border: 0;
+  outline: 0;
+  border-radius: inherit;
+  background: none;
+  /* 16px or more, or iPhones zoom the page in when the field is tapped. */
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+.field input::placeholder {
+  color: #5f6a74;
+  opacity: 1;
+}
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear,
+.submit {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.clear {
+  color: var(--muted);
+}
+.clear svg {
+  width: 16px;
+  height: 16px;
+}
+.submit svg {
+  width: 20px;
+  height: 20px;
+}
+.panel {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  max-height: min(620px, calc(var(--svh) * 100 - var(--header-row-height) - 24px));
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 30px 70px -30px rgb(12 30 40 / 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.4s var(--glide), visibility 0s 0.4s;
+}
+.search[data-open] .panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.categories a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 16px 4px 8px;
+  border-radius: 100px;
+  background: var(--panel);
+  font-size: 0.93rem;
+  font-weight: 550;
+  transition: background-color 0.2s;
+}
+.chipPhoto {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.chipPhoto > *,
+.chipPhoto img,
+.photo > *,
+.photo img {
+  width: 100%;
+  height: 100%;
+}
+.chipPhoto img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.photo img {
+  object-fit: contain;
+}
+.products a {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 70px;
+  /* The lit row reaches past its text, so the text stays aligned with the rest. */
+  margin-inline: -6px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 12px;
+  transition: background-color 0.2s;
+}
+.products li + li {
+  border-top: 1px solid var(--panel-strong);
+}
+.photo {
+  display: block;
+  width: 54px;
+  height: 54px;
+}
+.name {
+  font-weight: 550;
+  line-height: 1.3;
+}
+.name mark {
+  background: none;
+  color: var(--action);
+  font-weight: 700;
+}
+.price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 100px;
+  background: var(--aqua-surface);
+  color: var(--action-deep);
+  font-weight: 600;
+}
+.all svg {
+  width: 17px;
+  height: 17px;
+}
+.none {
+  padding: 14px 10px 12px;
+  text-align: center;
+}
+.none p {
+  max-width: 42ch;
+  margin: 0 auto 16px;
+  color: var(--muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .categories a:hover {
+    background: var(--panel-hover);
+  }
+  .products a:hover {
+    background: var(--panel);
+  }
+  .all:hover {
+    background: var(--aqua);
+  }
+}
+.categories a:focus-visible,
+.products a:focus-visible,
+.all:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 750px) {
+  .field {
+    height: 44px;
+  }
+  .field input {
+    padding: 0 0 0 15px;
+  }
+  .submit {
+    width: 34px;
+  }
+  /* The suggestions use the whole width of the phone. */
+  .search {
+    position: static;
+  }
+  .panel {
+    top: calc(var(--header-row-height) - 1px);
+    padding: 14px var(--gutter) 20px;
+    max-height: calc(var(--svh) * 100 - var(--header-row-height) - 40px);
+    border-radius: 0 0 20px 20px;
+    box-shadow: none;
+  }
+  .categories {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .categories a {
+    flex: none;
+  }
+}

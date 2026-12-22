@@ -11,7 +11,7 @@ test("unknown addresses show a not-found page with ways back into the shop", asy
   await expect(page.getByRole("navigation", { name: "Kategoritë", exact: true }).getByRole("link")).toHaveCount(5);
   await page.getByRole("link", { name: "Shfleto produktet" }).click();
   await expect(page).toHaveURL(/\/produktet\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Katalogu i produkteve");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Të gjitha produktet");
 });
 
 test("the mouse wheel scrolls the page while the pointer is over the moving collection", async ({ page }) => {

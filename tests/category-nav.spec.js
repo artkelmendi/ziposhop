@@ -10,16 +10,21 @@ for (const width of [320, 440, 768, 1440]) {
     await page.goto("/");
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation", { name: "Shfleto kategoritë" });
-    await expect(nav.getByRole("link")).toHaveCount(6);
-    await expect(nav).toHaveCSS("background-color", "rgb(21, 23, 25)");
-    expect((await nav.boundingBox()).height).toBe(44);
-    expect((await header.boundingBox()).height).toBe(width <= 750 ? 108 : 120);
+    const phone = width <= 750;
+    // Wide screens also have room for the two information pages.
+    await expect(nav.getByRole("link")).toHaveCount(width > 1100 ? 8 : 6);
+    await expect(nav).toHaveCSS("background-color", "rgb(20, 23, 26)");
+    expect((await nav.boundingBox()).height).toBe(phone ? 44 : 46);
+    // The information line, the search row and the categories.
+    const info = phone ? 32 : 34;
+    expect((await header.boundingBox()).height).toBe(info + (phone ? 62 + 44 : 74 + 46));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const mainTop = await page.locator("main").evaluate(node => node.getBoundingClientRect().top);
     expect(mainTop).toBeGreaterThanOrEqual((await header.boundingBox()).height);
     await page.screenshot({ path: `.impeccable/review/category-nav/${browserName}-${width}.png` });
     await page.evaluate(() => scrollTo({ top: 500, behavior: "instant" }));
-    expect((await header.boundingBox()).y).toBe(0);
+    // The information line leaves with the page and the other two rows stay.
+    expect((await header.boundingBox()).y).toBe(-info);
     await expect(nav.getByRole("link", { name: "Të gjitha", exact: true })).toBeVisible();
   });
 }
@@ -33,10 +38,11 @@ test("category links keep the header mounted and follow category, product and se
   await expect(page).toHaveURL(/\/produktet\/\?kategoria=telefona$/);
   await expect(nav.locator("[aria-current]")).toHaveText("iPhone & telefona");
   await expect(page.locator("header")).toHaveAttribute("data-instance", "same");
-  await page.locator("#product-grid").getByRole("link", { name: /iPhone Air/ }).click();
+  await page.locator('[data-product="iphone-air"] .product-link').click();
   await expect(nav.locator("[aria-current]")).toHaveText("iPhone & telefona");
-  await page.getByRole("link", { name: "Kërko në katalog", exact: true }).click();
-  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.getByRole("searchbox", { name: "Kërko produkte" }).fill("air");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?q=air$/);
   await expect(nav.locator("[aria-current]")).toHaveText("Të gjitha");
 });
 
@@ -74,4 +80,27 @@ test("admin category changes fit the same strip without a loading jump", async (
   await nav.getByRole("link", { name: "Pajisje për shtëpi dhe punë", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Pajisje për shtëpi dhe punë");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("resting on a category opens its products and Escape or leaving closes them", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const phones = page.getByRole("navigation", { name: "Shfleto kategoritë" }).getByRole("link", { name: "iPhone & telefona", exact: true });
+  const panel = page.locator("header [data-open]").filter({ has: page.getByRole("heading", { name: "iPhone & telefona", includeHidden: true }) });
+  await phones.hover();
+  await expect(panel).toHaveAttribute("data-open", "true");
+  await expect(panel.locator("li a")).toHaveCount(4);
+  await expect(panel.getByRole("link", { name: /Shiko të gjitha \(4\)/ })).toBeVisible();
+  await page.mouse.move(700, 860);
+  await expect(panel).toHaveAttribute("data-open", "false");
+  await phones.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(panel.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(phones).toBeFocused();
+  await expect(panel).toHaveAttribute("data-open", "false");
+  await phones.hover();
+  await panel.getByRole("link", { name: /iPhone Air/ }).click();
+  await expect(page).toHaveURL(/produkt=iphone-air$/);
+  await expect(panel).toHaveAttribute("data-open", "false");
 });

@@ -1,15 +1,19 @@
-import { useEffect, useRef } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import AppLink from "../components/AppLink";
-import CategoryCard from "../components/CategoryCard";
+import { useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+import Breadcrumb from "../components/Breadcrumb";
+import { ActiveFilters, FilterFields, FilterSheet } from "../components/CatalogFilters";
 import CategoryHeader from "../components/CategoryHeader";
-import CategoryFilter from "../components/CategoryFilter";
+import CategoryRow from "../components/CategoryRow";
+import Icon from "../components/Icon";
 import ProductCard from "../components/ProductCard";
 import ProductLoading from "../components/ProductLoading";
-import Icon from "../components/Icon";
 import { useCatalog, useCategory } from "../data/CatalogContext";
-import ProductPage from "./ProductPage";
 import { summary, usePageMeta } from "../lib/pageMeta";
+import { searchProducts, whatsapp } from "../lib/shop";
+import { useCardMotion } from "../lib/useCardMotion";
+import { useCatalogFilters } from "../lib/useCatalogFilters";
+import { useMedia } from "../lib/useMedia";
+import ProductPage from "./ProductPage";
 import "./CatalogPage.css";
 
 const PAGE_SIZE = 24;
@@ -52,39 +56,29 @@ function SortControl() {
   );
 }
 
-function normalize(value) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-}
-
-function CatalogSearch({ value, onChange }) {
-  const input = useRef(null);
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash === "#kerko") {
-      input.current?.focus({ preventScroll: true });
-      input.current?.scrollIntoView({ block: "center" });
-    }
-  }, [hash]);
+function Pages({ page, count, onChange }) {
   return (
-    <form className="catalog-search" role="search" onSubmit={event => event.preventDefault()}>
-      <Icon name="search" />
-      <label className="sr-only" htmlFor="catalog-search">Kërko produkte</label>
-      <input
-        ref={input}
-        type="search"
-        id="catalog-search"
-        autoComplete="off"
-        value={value}
-        placeholder="Kërko produkte…"
-        onChange={event => onChange(event.target.value)}
-      />
-    </form>
+    <nav className="catalog-pagination" aria-label="Faqet e produkteve">
+      <button className="btn btn-outline" disabled={page === 1} onClick={() => onChange(page - 1)}>
+        <Icon name="chevronLeft" /> E mëparshme
+      </button>
+      <span aria-live="polite">Faqja {page} nga {count}</span>
+      <button className="btn btn-outline" disabled={page === count} onClick={() => onChange(page + 1)}>
+        Tjetra <Icon name="chevronRight" />
+      </button>
+    </nav>
   );
 }
 
-function CatalogResults({ results, category, onClear }) {
+// `products` are all the products of this page, before any filter.
+function CatalogResults({ products, category, query, onClearQuery }) {
   const { loading, error, refresh } = useCatalog();
   const [params, setParams] = useSearchParams();
+  const grid = useRef(null);
+  const narrow = useMedia("(max-width: 950px)");
+  const filters = useCatalogFilters(products);
+  const { results } = filters;
+
   const sorter = sortOptions.find(([key]) => key === params.get("rendit"))?.[2];
   const ordered = sorter ? [...results].sort(sorter) : results;
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
@@ -92,6 +86,10 @@ function CatalogResults({ results, category, onClear }) {
   const currentPage = Number.isSafeInteger(requestedPage)
     ? Math.min(pageCount, Math.max(1, requestedPage)) : 1;
   const visible = ordered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  useCardMotion(grid, visible.map((product) => product.id).join());
+  // A category that only has one or two products shows them large instead of half a row.
+  const few = category && products.length > 0 && products.length <= 2 ? products.length : undefined;
+
   function changePage(page) {
     const next = new URLSearchParams(params);
     if (page === 1) next.delete("faqja");
@@ -99,115 +97,108 @@ function CatalogResults({ results, category, onClear }) {
     setParams(next);
     document.getElementById("category-results")?.scrollIntoView({ block: "start" });
   }
+
   return (
-    <div id="category-results">
-      <div className="catalog-controls">
-        <p className="catalog-status" role="status">
-          {loading ? "Duke ngarkuar produktet…" : `${results.length} ${results.length === 1 ? "produkt" : "produkte"}`}
-        </p>
-        <div className="catalog-tools">
-          {results.length > 1 && <SortControl />}
-          <CategoryFilter category={category} />
+    <div className="catalog-layout" id="category-results">
+      {!narrow && (
+        <aside className="catalog-aside" aria-label="Filtro produktet">
+          <FilterFields filters={filters} category={category} />
+        </aside>
+      )}
+      <div className="catalog-results">
+        <div className="catalog-controls">
+          <p className="catalog-status" role="status">
+            {loading ? "Duke ngarkuar produktet…" : `${results.length} ${results.length === 1 ? "produkt" : "produkte"}`}
+          </p>
+          <div className="catalog-tools">
+            {narrow && <FilterSheet filters={filters} category={category} count={results.length} />}
+            {products.length > 1 && <SortControl />}
+          </div>
         </div>
-      </div>
-      {loading ? <ProductLoading /> : error ? (
-        <div className="empty-state">
-          <p role="alert">{error}</p>
-          <button className="btn btn-dark" onClick={refresh}>Provo përsëri</button>
-        </div>
-      ) : <div className="product-grid catalog-grid category-results" id="product-grid" key={currentPage}>
-        {visible.length ? visible.map((product, i) => (
-          <ProductCard key={product.id} product={product} order={Math.min(i, 6)} skeleton />
-        )) : (
+        <ActiveFilters filters={filters} />
+        {loading ? <ProductLoading /> : error ? (
           <div className="empty-state">
-            <h2>{onClear ? "Asnjë produkt i gjetur." : "Produktet po vijnë së shpejti."}</h2>
-            <p>{onClear ? "Provo një emër ose model tjetër." : "Kontakto dyqanin për produktet në këtë kategori."}</p>
-            {onClear && <button className="btn btn-dark" onClick={onClear}>Hiqe kërkimin</button>}
+            <p role="alert">{error}</p>
+            <button className="btn btn-main" onClick={refresh}>Provo përsëri</button>
+          </div>
+        ) : visible.length ? (
+          <div className="product-grid catalog-grid" id="product-grid" data-few={few} ref={grid}>
+            {visible.map((product, i) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                order={Math.min(i, 8)}
+                wide={Boolean(few)}
+                showCategory={!category}
+                skeleton
+              />
+            ))}
+          </div>
+        ) : filters.active.length ? (
+          <div className="empty-state">
+            <h2>Asnjë produkt me këta filtra.</h2>
+            <p>Hiq një filtër ose shiko të gjitha produktet.</p>
+            <button className="btn btn-main" onClick={filters.clear}>Pastro filtrat</button>
+          </div>
+        ) : query ? (
+          <div className="empty-state">
+            <h2>Asnjë produkt i gjetur.</h2>
+            <p>Jo të gjitha produktet e dyqanit janë në faqe. Na shkruaj për modelin që kërkon.</p>
+            <div className="empty-actions">
+              <a className="btn btn-main" href={whatsapp(`Përshëndetje ZIPO! A keni ${query}?`)} target="_blank" rel="noopener">
+                <Icon name="message" /> Pyet në WhatsApp
+              </a>
+              <button className="btn btn-outline" onClick={onClearQuery}>Hiqe kërkimin</button>
+            </div>
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h2>Produktet po vijnë së shpejti.</h2>
+            <p>Kontakto dyqanin për produktet në këtë kategori.</p>
+            <a className="btn btn-main" href={whatsapp(`Përshëndetje ZIPO! Çfarë keni te ${category?.name || "produktet"}?`)} target="_blank" rel="noopener">
+              <Icon name="message" /> Pyet në WhatsApp
+            </a>
           </div>
         )}
-      </div>}
-      {pageCount > 1 && (
-        <nav className="catalog-pagination" aria-label="Faqet e produkteve">
-          <button className="btn btn-outline" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>
-            E mëparshme
-          </button>
-          <span aria-live="polite">Faqja {currentPage} nga {pageCount}</span>
-          <button className="btn btn-outline" disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>
-            Tjetra
-          </button>
-        </nav>
-      )}
+        {pageCount > 1 && <Pages page={currentPage} count={pageCount} onChange={changePage} />}
+        <p className="catalog-note">Dyqani konfirmon çmimin dhe disponueshmërinë e secilit model.</p>
+      </div>
     </div>
   );
 }
 
-function CategoryDirectory() {
-  const { categories, products, loading, error, refresh } = useCatalog();
+// Every product of the shop. The search field in the header filters this page.
+function AllProducts() {
+  const { categories, products } = useCatalog();
   const [params, setParams] = useSearchParams();
-  const query = params.get("q") || "";
-  const searching = Boolean(normalize(query));
-  const results = products.filter(product => normalize([
-    product.name,
-    product.description,
-    categories.find(category => category.id === product.category)?.name,
-    product.specs.flat().join(" "),
-  ].join(" ")).includes(normalize(query)));
-  function search(value) {
-    const next = new URLSearchParams();
-    if (value) next.set("q", value);
-    if (value && params.get("rendit")) next.set("rendit", params.get("rendit"));
-    setParams(next, { replace: true });
-  }
+  const query = (params.get("q") || "").trim();
+  const found = useMemo(
+    () => (query ? searchProducts(products, categories, query) : products),
+    [products, categories, query],
+  );
+  // Typing in the header while further down the page brings the first results into view.
+  useEffect(() => {
+    if (query) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [query]);
   return (
-    <div className="wrap catalog-main category-directory">
-      <nav className="breadcrumb" aria-label="Vendndodhja">
-        <AppLink to="/">Ballina</AppLink>
-        <span>/</span>Produktet
-      </nav>
-      <div className="catalog-top">
-        <h1>Katalogu i produkteve</h1>
-        <p>{searching ? "Rezultate nga të gjitha kategoritë." : "Zgjidh kategorinë për të parë produktet."}</p>
-      </div>
-      <CatalogSearch value={query} onChange={search} />
-      {searching ? (
-        <CatalogResults results={results} onClear={() => search("")} />
-      ) : (
-        <div className="category-directory-grid" aria-label="Kategoritë e produkteve">
-          {loading ? <p role="status">Duke ngarkuar kategoritë…</p> : error ? (
-            <div className="empty-state">
-              <p role="alert">{error}</p>
-              <button className="btn btn-dark" onClick={refresh}>Provo përsëri</button>
-            </div>
-          ) : categories.length ? categories.map((category, i) => (
-            <CategoryCard key={category.id} category={category} order={i} />
-          )) : (
-            <div className="empty-state">
-              <h2>Katalogu po përgatitet.</h2>
-              <p>Kontakto dyqanin për produktet dhe disponueshmërinë.</p>
-            </div>
-          )}
-        </div>
-      )}
-      <p className="catalog-note">Kontakto dyqanin për porositë dhe disponueshmërinë.</p>
+    <div className="wrap catalog-main">
+      <Breadcrumb trail={query ? [["Produktet", "/produktet/"]] : []} current={query ? "Kërkimi" : "Produktet"} />
+      <h1 className="page-title catalog-title">{query ? <>Rezultatet për “{query}”</> : "Të gjitha produktet"}</h1>
+      {!query && <CategoryRow className="category-directory-grid" role="group" aria-label="Kategoritë e produkteve" />}
+      <CatalogResults products={found} query={query} onClearQuery={() => setParams({}, { replace: true })} />
     </div>
   );
 }
 
 function CategoryProducts({ category }) {
   const { products } = useCatalog();
-  const results = products.filter(product => product.category === category.id);
+  const own = useMemo(() => products.filter((product) => product.category === category.id), [products, category.id]);
   usePageMeta({ description: summary(category.description) });
   return (
-    <div className="wrap catalog-main category-screen">
-      <nav className="breadcrumb" aria-label="Vendndodhja">
-        <AppLink to="/">Ballina</AppLink>
-        <span>/</span>
-        <AppLink to="/produktet/">Produktet</AppLink>
-        <span>/</span>{category.name}
-      </nav>
+    <div className="wrap catalog-main">
+      <Breadcrumb trail={[["Produktet", "/produktet/"]]} current={category.name} />
       <CategoryHeader category={category} />
-      <CatalogResults results={results} category={category} />
-      <p className="catalog-note">Dyqani konfirmon çmimin dhe disponueshmërinë e secilit model.</p>
+      <CatalogResults products={own} category={category} />
     </div>
   );
 }
@@ -220,5 +211,5 @@ export default function CatalogPage() {
     const id = params.get("produkt");
     return <ProductPage key={id} product={products.find(product => product.id === id)} />;
   }
-  return category ? <CategoryProducts category={category} /> : <CategoryDirectory />;
+  return category ? <CategoryProducts category={category} /> : <AllProducts />;
 }

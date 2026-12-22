@@ -9,7 +9,7 @@ test("category product cards enter once without restarting after page entry or s
     document.addEventListener("animationstart", (event) => {
       if (event.target.matches("#product-grid > .product-card")) {
         window.productEntrances.push({
-          href: event.target.getAttribute("href"),
+          product: event.target.dataset.product,
           name: event.animationName,
         });
       }
@@ -34,14 +34,14 @@ test("category product cards enter once without restarting after page entry or s
   const cards = await page
     .locator("#product-grid > .product-card")
     .evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("href")),
+      elements.map((element) => element.dataset.product),
     );
   await expect
     .poll(() => page.evaluate(() => window.productEntrances.length))
     .toBe(cards.length);
   const entrances = await page.evaluate(() => window.productEntrances);
-  for (const href of cards)
-    expect(entrances.filter((event) => event.href === href)).toEqual([
-      { href, name: "category-product-enter" },
+  for (const product of cards)
+    expect(entrances.filter((event) => event.product === product)).toEqual([
+      { product, name: "appear" },
     ]);
 });

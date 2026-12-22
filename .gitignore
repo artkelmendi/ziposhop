@@ -9,3 +9,4 @@ playwright-report/
 .impeccable/live/locks/
 .impeccable/live/sessions/
 .impeccable/live/roots.json
+dist-test

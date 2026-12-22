@@ -66,7 +66,7 @@ for (const width of [320, 768, 1440]) {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer.getByRole("link", { name: "Na shkruaj në WhatsApp" })).toHaveAttribute("href", "https://wa.me/38344856416");
     await expect(footer.getByRole("link", { name: "+383 44 856 416", exact: true })).toHaveAttribute("href", "tel:+38344856416");
-    await expect(footer.getByRole("link", { name: /Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/mobilshopzipo/");
+    await expect(footer.getByRole("link", { name: "@mobilshopzipo" })).toHaveAttribute("href", "https://www.instagram.com/mobilshopzipo/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await footer.screenshot({ path: `.impeccable/review/footer/${browserName}-${width}.png` });
     const back = footer.getByRole("button", { name: "Kthehu lart" });

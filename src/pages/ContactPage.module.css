@@ -1,0 +1,105 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(28px, 4.4vw, 68px);
+  margin-top: 18px;
+}
+.info {
+  align-self: center;
+}
+.ways {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.ways li {
+  border-bottom: 1px solid var(--line);
+}
+.ways a {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding-block: 13px;
+  color: var(--tint-ink);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.ways b {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.ways a > svg {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  transition: translate 0.35s var(--ease);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--aqua);
+  color: var(--action);
+  transition: background-color 0.3s, color 0.3s;
+}
+.icon svg {
+  width: 21px;
+  height: 21px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.map {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+}
+.map > div {
+  height: 100%;
+}
+.map .photo {
+  height: 100%;
+  min-height: 560px;
+  border-radius: 0;
+}
+.credit {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  bottom: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--tint-ink);
+  font-size: 0.75rem;
+}
+@media (hover: hover) {
+  .ways a:hover .icon {
+    background: var(--action);
+    color: #fff;
+  }
+  .ways a:hover > svg {
+    translate: 3px 0;
+  }
+}
+@media (max-width: 950px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .map .photo {
+    min-height: 380px;
+  }
+}
+@media (max-width: 520px) {
+  .actions :global(.btn) {
+    flex: 1 1 100%;
+  }
+}

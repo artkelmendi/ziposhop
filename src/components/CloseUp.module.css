@@ -1,24 +1,19 @@
 /* Static layout: reduced motion, and the first render before motion is confirmed. */
 .section {
-  --vh: 1vh;
+  --vh: var(--svh);
   width: var(--wrap);
   max-width: var(--max);
   margin-inline: auto;
   padding-block: 64px 8px;
 }
-@supports (height: 1svh) {
-  .section {
-    --vh: 1svh;
-  }
-}
 .stage {
   position: relative;
 }
 .title {
-  font-size: clamp(1.9rem, 2.65vw, 3rem);
-  line-height: 1.12;
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+  line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.018em;
   margin-bottom: 25px;
 }
 .window {
@@ -62,18 +57,9 @@
   bottom: clamp(24px, 4vw, 52px);
   max-width: 34rem;
 }
-.eyebrow {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.72);
-  margin-bottom: 12px;
-}
 .caption p {
-  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
-  line-height: 1.45;
+  font-size: clamp(1.2rem, 1.8vw, 1.75rem);
+  line-height: 1.35;
   letter-spacing: -0.01em;
   color: #fff;
   text-wrap: pretty;
@@ -185,7 +171,7 @@
   pointer-events: none;
   font-size: calc(5.4 * var(--u));
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
 }
 .section[data-motion="on"] .before,
 .section[data-motion="on"] .after {

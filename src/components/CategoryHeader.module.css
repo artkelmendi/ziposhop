@@ -1,74 +1,150 @@
-.banner:global(.catalog-top) {
+.banner {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: 208px;
-  margin-block: 26px 28px;
-  padding: 30px 38px;
-  border-radius: 16px;
-  background: var(--panel-strong);
+  height: clamp(196px, 17.6vw, 252px);
+  margin-top: 18px;
+  padding: clamp(22px, 3.4vw, 48px);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
   overflow: hidden;
 }
 .copy {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  min-width: 0;
+  max-width: 44%;
 }
-.banner:global(.catalog-top) h1 {
-  font-size: clamp(2.3rem, 4.2vw, 3.6rem);
+.copy h1 {
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+.copy p {
+  max-width: 36ch;
+  margin-top: 10px;
+  font-size: 1.04rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* Each photo continues into its own background colour while it loads, or if it fails. */
+.photographed[data-category="telefona"] { background: #000; }
+.photographed[data-category="motore"] { background: #050001; }
+.photographed[data-category="trotineta"] { background: #151515; }
+.photographed[data-category="tableta"] { background: #c3e5f1; }
+.photographed[data-category="aksesore"] { background: #fafafa; box-shadow: inset 0 0 0 1px var(--line); }
+.banner[data-tone="dark"] .copy {
+  color: #fff;
+}
+.banner[data-tone="dark"] .copy p {
+  color: #d5dade;
 }
 .backdrop {
   position: absolute;
   inset: 0;
-  opacity: 0.16;
+  z-index: -1;
   pointer-events: none;
 }
 .photo {
   position: absolute;
   inset: 0;
-  transform: scale(1.04);
 }
 .photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
-  filter: grayscale(1);
+  object-position: right center;
   opacity: 0;
-  transition: opacity 650ms var(--ease);
+  transform: scale(1.09);
+  transform-origin: 82% 60%;
+  transition: opacity 650ms var(--ease), transform 1700ms var(--glide);
 }
 .photo:global([data-media-state="ready"]) img {
   opacity: 1;
-}
-.banner[data-category="telefona"] .photo img {
-  object-position: center 20%;
-}
-.banner[data-category="motore"] .photo img {
-  object-position: center 45%;
-}
-.banner[data-category="tableta"] .photo img {
-  object-position: center 28%;
-}
-.banner[data-category="aksesore"] .backdrop {
-  opacity: 0.32;
+  transform: none;
 }
 .photo:global([data-media-state="error"]) {
   display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .photo img { transition-duration: 120ms; }
+/* Categories added later: one product stands on the right, on its own colour. */
+.plain {
+  background: linear-gradient(90deg, var(--aqua-surface), var(--aqua));
+}
+@supports (color: oklch(0.9 0.02 230)) {
+  .plain {
+    background: linear-gradient(
+      90deg,
+      oklch(0.97 calc(var(--light-amount, 0.012) * 0.6) var(--light-hue, 225)),
+      oklch(0.86 calc(var(--light-amount, 0.012) * 1.6) var(--light-hue, 225))
+    );
+  }
+}
+/* The whole layer blends, because it is stacked apart from the banner's colour. */
+.plain[data-cut="studio"] .backdrop {
+  mix-blend-mode: multiply;
+}
+.plain .photo {
+  inset: 7% 6% 7% 58%;
+}
+.plain .photo img {
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+}
+.plain[data-cut="studio"] .photo img {
+  filter: brightness(var(--lift, 1));
+}
+.plain[data-cut="photo"] .photo img {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 12px;
 }
 @media (max-width: 700px) {
-  .banner:global(.catalog-top) {
-    min-height: 160px;
-    padding: 26px 24px;
-    margin-block: 22px 24px;
+  .banner {
+    align-items: flex-end;
+    height: 218px;
+    margin-top: 12px;
+    padding: 18px 20px;
   }
-  .banner:global(.catalog-top) h1 {
-    font-size: clamp(2rem, 7.3vw, 2.8rem);
+  .copy {
+    max-width: 100%;
+  }
+  .copy h1 {
+    font-size: clamp(1.7rem, 7.6vw, 2.3rem);
+  }
+  .copy p {
+    margin-top: 5px;
+    font-size: 0.98rem;
+  }
+  .plain .copy {
+    max-width: 62%;
+  }
+  .plain .copy h1 {
+    font-size: clamp(1.45rem, 6.4vw, 2rem);
+  }
+  .plain .photo {
+    inset: 9% 4% 9% 64%;
+  }
+  /* The name sits over the product here, so the photo fades into its floor. */
+  .photographed .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.6) 34%, rgb(0 0 0 / 0.16) 56%, transparent 72%);
+  }
+  .photographed[data-tone="light"] .backdrop::after {
+    background: linear-gradient(to top, rgb(250 252 253 / 0.96), rgb(250 252 253 / 0.76) 36%, rgb(250 252 253 / 0.2) 58%, transparent 72%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo img {
+    transform: none;
+    transition-duration: 120ms;
   }
 }

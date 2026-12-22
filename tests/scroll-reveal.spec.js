@@ -16,9 +16,9 @@ for (const width of [440, 1440]) {
     const featured = page
       .locator("[data-scroll-reveal]")
       .filter({ has: page.locator("#produkti-i-kerkuar") });
-    // Cross the pre-entry boundary before scrolling the section into view.
+    // Bring its first edge onto the screen, as a visitor scrolling down would.
     await featured.evaluate(element => scrollTo({
-      top: element.getBoundingClientRect().top + scrollY - innerHeight - 48,
+      top: element.getBoundingClientRect().top + scrollY - innerHeight * 0.92,
       behavior: "instant",
     }));
     await expect

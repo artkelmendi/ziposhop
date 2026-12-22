@@ -61,11 +61,11 @@ test("all five banners use lighter images on high density phones", async ({ brow
   // This preview has fixture credentials; the category heading can render before the database responds.
   await page.route("**/rest/v1/**", route => route.fulfill({ status: 503, body: "unavailable" }));
   for (const category of ["telefona", "motore", "trotineta", "tableta", "aksesore"]) {
-    await page.goto(`http://127.0.0.1:4174/produktet/?kategoria=${category}`);
+    await page.goto(`http://127.0.0.1:4274/produktet/?kategoria=${category}`);
     const image = page.locator(".catalog-top[data-category] img");
     await expect(page.locator(".catalog-top [data-media-state]")).toHaveAttribute("data-media-state", "ready");
     const source = await image.evaluate(img => img.currentSrc);
-    expect(source).toContain(`banner-${category}-1280.webp`);
+    expect(source).toContain(`banner-${category}-1920.webp`);
     const size = (await stat(`public/assets/${source.split("/").pop()}`)).size;
     expect(size).toBeLessThan(35000);
   }

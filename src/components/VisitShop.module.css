@@ -1,0 +1,37 @@
+.map {
+  position: relative;
+  min-width: 0;
+}
+.map > div {
+  height: 100%;
+}
+.map .photo {
+  height: 100%;
+  min-height: 320px;
+  border-radius: 0;
+}
+.address {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.address svg {
+  width: 21px;
+  height: 21px;
+  margin-top: 2px;
+  color: var(--action);
+}
+.credit {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  bottom: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--tint-ink);
+  font-size: 0.75rem;
+}

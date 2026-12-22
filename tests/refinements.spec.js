@@ -15,16 +15,16 @@ for (const width of [390, 1440]) {
     await page.route("**/rest/v1/categories?**", route => route.fulfill({ json: catalog.categories }));
     for (const category of catalog.categories) {
       await page.goto(`/produktet/?kategoria=${category.id}`);
-      const banner = page.locator(".category-screen .catalog-top");
+      const banner = page.locator(".catalog-top");
       await expect(banner.getByRole("heading", { level: 1 })).toHaveText(category.name);
-      await expect(banner.locator("p")).toHaveCount(0);
+      await expect(banner.locator("p")).toHaveText(category.description);
       await expect(page.locator("main")).not.toHaveClass("page-entering");
       await expect(banner.locator('[data-media-state="loading"]')).toHaveCount(0);
       const layout = await banner.evaluate(node => {
         const box = node.getBoundingClientRect();
         const heading = node.querySelector("h1").getBoundingClientRect();
         return {
-          painted: getComputedStyle(node).backgroundColor !== "rgba(0, 0, 0, 0)",
+          painted: getComputedStyle(node).backgroundColor !== "rgba(0, 0, 0, 0)" || getComputedStyle(node).backgroundImage !== "none",
           contained: heading.left >= box.left && heading.right <= box.right && heading.top >= box.top && heading.bottom <= box.bottom,
           overflow: document.documentElement.scrollWidth > innerWidth,
           height: box.height,

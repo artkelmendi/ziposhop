@@ -21,7 +21,7 @@ async function recordReveals(page) {
 }
 
 for (const width of [390, 440]) {
-  test(`mobile reveals begin before visibility and never replay at ${width}px`, async ({ page }) => {
+  test(`mobile reveals only fade, at the edge of the screen, and never replay at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 956 });
     await recordReveals(page);
     await page.goto("/");
@@ -29,16 +29,16 @@ for (const width of [390, 440]) {
     await expect(page.locator("main")).not.toHaveClass("page-entering");
     const featured = page.locator('[data-scroll-reveal]').filter({ has: page.locator("#produkti-i-kerkuar") });
     await featured.evaluate(node => window.scrollTo({
-      top: node.getBoundingClientRect().top + scrollY - innerHeight - 48,
+      top: node.getBoundingClientRect().top + scrollY - innerHeight * 0.92,
       behavior: "instant",
     }));
     await expect.poll(() => page.evaluate(() => window.scrollEntrances.filter(entry => entry.section === "produkti-i-kerkuar").length)).toBe(1);
-    const before = await page.evaluate(() => window.scrollEntrances);
+    const before = await page.evaluate(() => window.scrollEntrances.filter(entry => entry.section === "produkti-i-kerkuar"));
     for (const entry of before) {
-      expect(entry.top).toBeGreaterThanOrEqual(entry.viewport);
-      expect(entry.frames[0].opacity).toBeGreaterThanOrEqual(0.7);
-      expect(entry.duration).toBeLessThanOrEqual(450);
-      expect(entry.frames[0].clipPath).toBeUndefined();
+      expect(entry.top).toBeGreaterThanOrEqual(entry.viewport * 0.72);
+      expect(entry.duration).toBeLessThanOrEqual(700);
+      // Nothing slides or unrolls: the page must never seem to drop into place.
+      for (const frame of entry.frames) expect(Object.keys(frame)).toEqual(["opacity"]);
     }
     await featured.scrollIntoViewIfNeeded();
     await expect.poll(() => featured.evaluate(node => node.getAnimations().length)).toBe(0);

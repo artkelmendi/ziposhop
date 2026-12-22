@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test("old bookmarks become clean URLs and clean pages refresh successfully", async ({ page }) => {
   for (const [old, clean, title] of [
     ["/index.html", "/", "Për çdo ditë"],
-    ["/produktet.html", "/produktet/", "Katalogu i produkteve"],
+    ["/produktet.html", "/produktet/", "Të gjitha produktet"],
     ["/produktet.html?kategoria=telefona", "/produktet/?kategoria=telefona", "iPhone & telefona"],
     ["/produktet.html?produkt=iphone-air", "/produktet/?produkt=iphone-air", "iPhone Air"],
     ["/kontakti.html", "/kontakti/", "Na gjen"],
@@ -28,17 +28,16 @@ test("navigation stays in React, preserves history and publishes only clean link
   await page.locator("header").evaluate(header => header.dataset.instance = "persistent");
   await page.locator(".category-directory-grid").getByRole("link", { name: "iPhone & telefona", exact: true }).click();
   await expect(page).toHaveURL(/\/produktet\/\?kategoria=telefona$/);
-  await page.locator("#product-grid").getByRole("link", { name: /iPhone Air/ }).click();
+  await page.locator('[data-product="iphone-air"] .product-link').click();
   await expect(page).toHaveURL(/\/produktet\/\?produkt=iphone-air$/);
   await page.goBack();
   await expect(page.locator("h1")).toHaveText("iPhone & telefona");
   await page.goBack();
-  await expect(page.locator("h1")).toHaveText("Katalogu i produkteve");
+  await expect(page.locator("h1")).toHaveText("Të gjitha produktet");
   await page.goForward();
   await expect(page.locator("h1")).toHaveText("iPhone & telefona");
   await expect(page.locator("header")).toHaveAttribute("data-instance", "persistent");
   expect(await page.locator('a[href*=".html"]').count()).toBe(0);
-  await page.getByRole("link", { name: "Kërko në katalog", exact: true }).click();
-  await expect(page).toHaveURL(/\/produktet\/#kerko$/);
+  await page.goto("/produktet/#kerko");
   await expect(page.getByRole("searchbox")).toBeFocused();
 });

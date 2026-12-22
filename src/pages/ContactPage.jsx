@@ -1,90 +1,53 @@
-import AppLink from "../components/AppLink";
+import Breadcrumb from "../components/Breadcrumb";
 import Icon from "../components/Icon";
-import Media from "../components/Media";
+import StreetMap, { MapCredit } from "../components/StreetMap";
 import { store } from "../data/store";
+import styles from "./ContactPage.module.css";
+
+const ways = [
+  { icon: "pin", name: "Dyqani", value: <>{store.address}<br />{store.city}</>, href: store.map },
+  { icon: "phone", name: "Telefoni", value: store.phone, href: store.phoneHref },
+  { icon: "instagram", name: "Instagram", value: "@mobilshopzipo", href: store.instagram },
+];
+
 export default function ContactPage() {
   return (
-    <div className="wrap contact-page">
-      <nav className="breadcrumb" aria-label="Vendndodhja">
-        <AppLink to="/">Ballina</AppLink>
-        <span>/</span>Kontakti
-      </nav>
-      <div className="contact-layout">
-        <section className="contact-info">
-          <h1>
-            Na gjen
-            <br />
-            në Pejë
-          </h1>
-          <p>
-            Për çmimin, ngjyrën ose disponueshmërinë e një modeli, na shkruaj
-            ose kalo në dyqan.
+    <div className="wrap catalog-main contact-page">
+      <Breadcrumb current="Kontakti" />
+      <div className={styles.layout}>
+        <section className={`contact-info ${styles.info}`}>
+          <h1 className="page-title">Na gjen në Pejë</h1>
+          <p className="page-lead">
+            Për çmimin, ngjyrën ose disponueshmërinë e një modeli, na shkruaj ose kalo në dyqan.
           </p>
-          <a
-            className="btn btn-dark"
-            href={store.whatsapp}
-            target="_blank"
-            rel="noopener"
-          >
-            <Icon name="message" />
-            Na shkruaj në WhatsApp
-          </a>
-          <dl className="contact-facts">
-            <div>
-              <dt>Dyqani</dt>
-              <dd>
-                {store.address}
-                <br />
-                {store.city}
-              </dd>
-            </div>
-            <div>
-              <dt>Telefoni</dt>
-              <dd>
-                <a href={store.phoneHref}>{store.phone}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Instagram</dt>
-              <dd>
-                <a href={store.instagram} target="_blank" rel="noopener">
-                  @mobilshopzipo
+          <ul className={styles.ways}>
+            {ways.map(({ icon, name, value, href }) => (
+              <li key={name}>
+                <a href={href} {...(href.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener" })}>
+                  <span className={styles.icon}><Icon name={icon} /></span>
+                  <span><b>{name}</b>{value}</span>
+                  <Icon name="chevronRight" />
                 </a>
-              </dd>
-            </div>
-          </dl>
-        </section>
-        <section className="contact-map" aria-label="Harta e zonës së dyqanit">
-          <Media
-            className="contact-map-media"
-            src="peje-map.webp"
-            alt="Hartë e qendrës së Pejës, në zonën e rrugës Mbretëresha Teutë"
-            eager
-          />
-          <div className="map-caption">
-            <div>
-              <h2>Pejë</h2>
-              <span>{store.address}</span>
-            </div>
-            <a
-              className="btn btn-dark"
-              href={store.map}
-              target="_blank"
-              rel="noopener"
-            >
-              <Icon name="pin" />
-              Hap hartën
+              </li>
+            ))}
+          </ul>
+          <div className={styles.actions}>
+            <a className="btn btn-main" href={store.whatsapp} target="_blank" rel="noopener">
+              <Icon name="message" /> Na shkruaj në WhatsApp
+            </a>
+            <a className="btn btn-outline" href={store.map} target="_blank" rel="noopener">
+              <Icon name="pin" /> Hap hartën
             </a>
           </div>
-          <small className="map-credit">
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noopener"
-            >
-              © OpenStreetMap contributors
-            </a>
-          </small>
+        </section>
+        <section className={styles.map} aria-label="Harta e zonës së dyqanit">
+          <StreetMap
+            alt="Hartë e qendrës së Pejës, në zonën e rrugës Mbretëresha Teutë"
+            photoClass={styles.photo}
+            arriving
+            eager
+          />
+          <MapCredit className={styles.credit} />
         </section>
       </div>
     </div>

@@ -8,6 +8,7 @@ export default function Media({
   className = "",
   eager = false,
   skeleton = false,
+  onReady,
   ...props
 }) {
   // Keying the frame resets loading and failure state for each product variant.
@@ -19,12 +20,15 @@ export default function Media({
       className={className}
       eager={eager}
       skeleton={skeleton}
+      onReady={onReady}
       {...props}
     />
   );
 }
-function MediaFrame({ src, alt, className, eager, skeleton, style, ...props }) {
+function MediaFrame({ src, alt, className, eager, skeleton, onReady, style, ...props }) {
   const image = useRef(null);
+  const ready = useRef(onReady);
+  ready.current = onReady;
   const [state, setState] = useState("loading");
   const [showSkeleton, setShowSkeleton] = useState(false);
   useEffect(() => {
@@ -42,6 +46,7 @@ function MediaFrame({ src, alt, className, eager, skeleton, style, ...props }) {
       if (active) {
         clearTimeout(timer);
         setState(element.naturalWidth ? "ready" : "error");
+        if (element.naturalWidth) ready.current?.(element);
       }
     }
     function failed() {

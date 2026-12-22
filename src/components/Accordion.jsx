@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import Icon from "./Icon";
 import styles from "./Accordion.module.css";
 
-export default function Accordion({ items }) {
+export default function Accordion({ items, level: Heading = "h2" }) {
   const [selected, setSelected] = useState(null);
   const prefix = useId();
   return (
@@ -13,7 +13,7 @@ export default function Accordion({ items }) {
         const answerId = `${prefix}-${item.id}-answer`;
         return (
           <section className={styles.item} key={item.id} data-open={open}>
-            <h2>
+            <Heading>
               <button
                 id={buttonId}
                 type="button"
@@ -24,7 +24,7 @@ export default function Accordion({ items }) {
                 <span>{item.question}</span>
                 <span className={styles.icon}><Icon name="plus" /></span>
               </button>
-            </h2>
+            </Heading>
             <div
               id={answerId}
               className={styles.answer}

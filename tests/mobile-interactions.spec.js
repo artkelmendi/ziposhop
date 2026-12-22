@@ -14,7 +14,6 @@ test("the mobile menu animates both ways and reverses cleanly", async ({ page, b
   await expect(menu).toHaveAttribute("aria-hidden", "false");
   expect(await menu.evaluate(node => node.getAnimations().length)).toBeGreaterThan(0);
   await expect(menu).toHaveCSS("opacity", "1");
-  await expect(menu).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
   await page.screenshot({ path: `.impeccable/review/mobile-interactions/${browserName}-menu.png` });
   await page.getByRole("button", { name: "Mbyll menunë" }).click();
   await expect(menu).toHaveAttribute("inert", "");

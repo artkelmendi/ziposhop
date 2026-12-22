@@ -1,0 +1,41 @@
+.line {
+  position: relative;
+  height: var(--info-height);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 14px;
+  font-size: 0.86rem;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: transform 0.7s var(--glide), opacity 0.45s ease;
+}
+.message svg {
+  width: 16px;
+  height: 16px;
+  color: var(--action);
+}
+.message[data-state="before"] {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+.message[data-state="after"] {
+  transform: translateY(100%);
+  opacity: 0;
+}
+.message:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .message:hover {
+    color: var(--action);
+  }
+}

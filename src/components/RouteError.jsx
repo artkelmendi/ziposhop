@@ -12,7 +12,7 @@ export default class RouteError extends Component {
           <h1>Faqja nuk u ngarkua.</h1>
           <p>Kontrollo lidhjen dhe provo përsëri.</p>
           <button
-            className="btn btn-dark"
+            className="btn btn-main"
             onClick={() => window.location.reload()}
           >
             Provo përsëri

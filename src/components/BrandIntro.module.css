@@ -2,8 +2,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(var(--svh) * 100);
   min-width: 0;
 }
 .shell[data-intro-covered] *,

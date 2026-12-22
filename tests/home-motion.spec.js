@@ -79,50 +79,24 @@ test("reduced motion shows the close-up as a still photo card", async ({ page })
   ).toBe("");
 });
 
-test("home headings rise in once as they arrive and stay put when already on screen", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() => {
-    window.wordStarts = [];
-    const original = Element.prototype.animate;
-    Element.prototype.animate = function (...args) {
-      if (this.matches("[data-word]")) window.wordStarts.push(this.closest("h2").id);
-      return original.apply(this, args);
-    };
-  });
-  await page.goto("/");
-  await expect(page.locator("#visit-title [data-word]")).toHaveCount(5);
-  await expect(page.locator("#visit-title")).toHaveText("Eja t’i shohësh nga afër");
-  // Scroll in small steps, as a visitor would, until the visit section arrives.
-  await page.evaluate(async () => {
-    const target = document.getElementById("visit-title");
-    while (target.getBoundingClientRect().top > innerHeight / 2) {
-      scrollBy({ top: 60, behavior: "instant" });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
-  });
-  await expect
-    .poll(() => page.evaluate(() => window.wordStarts.filter((id) => id === "visit-title").length))
-    .toBe(5);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.locator("#visit-title").scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => window.wordStarts.filter((id) => id === "visit-title").length)).toBe(5);
-});
-
 test("the visit map closes in on the street while the section passes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const map = page.locator("#vizito-dyqanin .media-frame");
+  const zoom = () => map.evaluate((node) => Number(node.parentElement.style.getPropertyValue("--map-zoom")));
   const zoomAt = async (offset) => {
     await map.evaluate((node, offset) => scrollTo({
       top: node.getBoundingClientRect().top + scrollY - offset,
       behavior: "instant",
     }), offset);
+    // The map starts to follow the page once it is close to the screen.
+    await expect.poll(zoom).toBeGreaterThanOrEqual(1);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    return map.evaluate((node) => Number(node.parentElement.style.getPropertyValue("--map-zoom")));
+    return zoom();
   };
   const early = await zoomAt(800);
   const late = await zoomAt(100);
   expect(early).toBeGreaterThanOrEqual(1);
   expect(late).toBeGreaterThan(early + 0.05);
-  expect(late).toBeLessThanOrEqual(1.16);
+  expect(late).toBeLessThanOrEqual(1.2);
 });

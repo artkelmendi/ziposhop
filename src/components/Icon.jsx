@@ -93,6 +93,18 @@ export default function Icon({ name }) {
       </>
     ),
     menu: <path d="M3 8h18M3 16h18" />,
+    chevronRight: <path d="m9 6 6 6-6 6" />,
+    chevronLeft: <path d="m15 6-6 6 6 6" />,
+    wrench: (
+      <path d="M14.6 6.6a4.4 4.4 0 0 1 5.6-2.5l-2.7 2.7.5 2.2 2.2.5 2.2-2.2a4.4 4.4 0 0 1-6 5.4L9 20.1a2.3 2.3 0 0 1-3.2-3.2l7.4-7.4a4.4 4.4 0 0 1 1.4-2.9Z" transform="translate(-1.6 .2)" />
+    ),
+    help: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.5c-.7.3-1 .8-1 1.6v.3" />
+        <circle cx="12" cy="16.6" r=".5" fill="currentColor" />
+      </>
+    ),
     close: <path d="m6 6 12 12M18 6 6 18" />,
     prev: <path d="m14.5 5.5-6 6.5 6 6.5" />,
     next: <path d="m9.5 5.5 6 6.5-6 6.5" />,

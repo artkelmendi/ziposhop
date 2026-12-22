@@ -8,7 +8,7 @@ export default function ProductLoading({ detail = false }) {
       aria-label="Duke ngarkuar produktet"
     >
       {detail ? (
-        <Skeleton className="detail-photo" />
+        <Skeleton />
       ) : Array.from({ length: 4 }, (_, i) => <Skeleton variant="card" key={i} />)}
     </div>
   );

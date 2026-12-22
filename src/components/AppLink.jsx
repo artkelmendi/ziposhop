@@ -25,7 +25,7 @@ export default function AppLink({ to, onClick, onPointerEnter, onPointerDown, on
         )
           return;
         event.preventDefault();
-        transition(to);
+        transition(to, event.currentTarget);
       }}
     />
   );

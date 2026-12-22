@@ -92,7 +92,7 @@ test("keyboard focus exposes any primary product and still opens its clean URL",
   const rail = page.locator(".collection-window");
   await rail.scrollIntoViewIfNeeded();
   await expect(rail).toHaveAttribute("data-motion", "auto");
-  const links = rail.locator('.collection-group').first().locator('.product-card:not([aria-hidden="true"])');
+  const links = rail.locator('.collection-group').first().locator('.product-card:not([aria-hidden="true"]) .product-link');
   const last = links.last();
   const href = await last.getAttribute("href");
   await page.keyboard.press("Tab");
@@ -101,7 +101,7 @@ test("keyboard focus exposes any primary product and still opens its clean URL",
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(428);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(new URL(href, "http://127.0.0.1:4174").href);
+  await expect(page).toHaveURL(new URL(href, "http://127.0.0.1:4274").href);
 });
 
 test("reduced-motion dragging also ignores vertical drift before moving horizontally", async ({ page }) => {

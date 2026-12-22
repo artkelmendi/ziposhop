@@ -97,15 +97,15 @@ export default function Collection() {
     : [];
   return (
     <section
-      className={"selection" + (reducedMotion ? " has-reduced-motion" : "")}
+      className={"section selection" + (reducedMotion ? " has-reduced-motion" : "")}
       id="perzgjedhja"
       aria-labelledby="selection-title"
     >
       <div className="wrap">
         <div className="section-heading">
           <h2 id="selection-title">Nga koleksioni</h2>
-          <AppLink className="section-link" to="/produktet/">
-            Hap katalogun <Icon name="grid" />
+          <AppLink className="text-link" to="/produktet/" aria-label="Të gjitha produktet">
+            <span>Të gjitha<span className="long-word"> produktet</span></span> <Icon name="arrow" />
           </AppLink>
         </div>
         <div
@@ -144,6 +144,8 @@ export default function Collection() {
                       key={product.id + "-" + i}
                       product={product}
                       eager
+                      ask={false}
+                      showCategory
                       duplicate={!!copy || i >= selection.length}
                     />
                   ))}
@@ -152,9 +154,6 @@ export default function Collection() {
             </div>
           )}
         </div>
-        <p className="catalog-note">
-          Pyet dyqanin për çmimin dhe disponueshmërinë.
-        </p>
       </div>
     </section>
   );

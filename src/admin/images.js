@@ -1,20 +1,70 @@
 import { supabase } from "./client";
 
+// The part of a photo that holds the product. Empty space around it, transparent or plain
+// white, is left out, so every product fills its card the same way. Photos with any other
+// background are kept whole.
+function contentBox(bitmap) {
+  const whole = { x: 0, y: 0, width: bitmap.width, height: bitmap.height };
+  const factor = Math.min(1, 240 / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * factor));
+  const height = Math.max(1, Math.round(bitmap.height * factor));
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(bitmap, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const corners = [0, width - 1, width * (height - 1), width * height - 1].map((index) => index * 4);
+  const darkest = (index) => Math.min(pixels[index], pixels[index + 1], pixels[index + 2]);
+  const transparent = corners.every((index) => pixels[index + 3] < 8);
+  const white = corners.every((index) => pixels[index + 3] > 250 && darkest(index) > 240);
+  if (!transparent && !white) return whole;
+
+  const limit = Math.min(...corners.map(darkest)) - 9;
+  let left = width, right = -1, top = height, bottom = -1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+      if (transparent ? pixels[index + 3] < 14 : darkest(index) >= limit) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  if (right < left) return whole;
+  // Keep a little air around the product.
+  const air = Math.max(right - left, bottom - top) * 0.03 + 1;
+  const x = Math.max(0, left - air) / factor;
+  const y = Math.max(0, top - air) / factor;
+  return {
+    x,
+    y,
+    width: Math.min(bitmap.width, (right + 1 + air) / factor) - x,
+    height: Math.min(bitmap.height, (bottom + 1 + air) / factor) - y,
+  };
+}
+
 async function compress(file, maxWidth) {
   const bitmap = await createImageBitmap(file, {
     imageOrientation: "from-image",
   });
   try {
-    const factor = Math.min(
-      1,
-      maxWidth / Math.max(bitmap.width, bitmap.height),
-    );
+    const box = contentBox(bitmap);
+    const factor = Math.min(1, maxWidth / Math.max(box.width, box.height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * factor));
-    canvas.height = Math.max(1, Math.round(bitmap.height * factor));
+    canvas.width = Math.max(1, Math.round(box.width * factor));
+    canvas.height = Math.max(1, Math.round(box.height * factor));
     canvas
       .getContext("2d")
-      .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      .drawImage(
+        bitmap,
+        box.x,
+        box.y,
+        box.width,
+        box.height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/webp", 0.84),
     );

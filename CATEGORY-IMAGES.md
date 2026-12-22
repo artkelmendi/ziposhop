@@ -15,4 +15,4 @@ NIU originals:
 - [NQi Sport studio photo](https://cdn.sanity.io/images/cd9iwvgl/production/c21db0e43ad07d36f8264d81f9c837b2e4840548-8000x4500.jpg)
 - [KQi300 handlebar detail](https://cdn.sanity.io/images/cd9iwvgl/production/273737d261c824103956cbdf14c7f02dcbb6733a-2106x723.jpg)
 
-`src/data/categoryBanners.js` maps these assets to the five established category IDs. New categories use their own category image until a dedicated banner is added. Decorative category imagery does not assert product stock; the product list comes from the catalog.
+`src/data/categoryBanners.js` maps these assets to the five established category IDs. New categories use their own category image, or their first product's photo, until a dedicated banner is added. Decorative category imagery does not assert product stock; the product list comes from the catalog.

@@ -1,20 +1,19 @@
+/* Three panels that stack on top of each other while the page scrolls. */
 .section {
   --dock-top: var(--site-header-height);
-  --panel-top: calc(var(--site-header-height) + 78px);
-  padding-top: 80px;
+  --panel-top: calc(var(--site-header-height) + 74px);
+  /* Panels shrink to fit shorter windows, so the stacking works on laptops and phones. */
+  --fit-height: calc(var(--svh) * 100 - var(--panel-top) - 24px);
+  padding-block: clamp(34px, 3.6vw, 52px);
 }
 .section > h2 {
-  font-size: clamp(1.9rem, 2.65vw, 3rem);
-  line-height: 1.12;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 .dock {
   position: sticky;
   top: var(--dock-top);
   z-index: 10;
-  padding: 10px 0 18px;
+  padding: 10px 0 16px;
   background: var(--paper);
 }
 .tabs {
@@ -24,59 +23,62 @@
   grid-template-columns: repeat(3, 1fr);
   width: min(100%, 560px);
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 100px;
   background: var(--panel);
 }
 .tabs a {
   display: grid;
   place-items: center;
-  min-height: 42px;
+  min-height: 40px;
   padding-inline: 10px;
-  border-radius: 9px;
-  font-size: 0.94rem;
+  border-radius: 100px;
+  font-size: 0.95rem;
   font-weight: 550;
   color: var(--tint-ink);
-  transition: color 180ms ease;
+  transition: color 0.3s ease;
 }
-.tabs a:hover, .tabs a[aria-current] { color: var(--ink); }
+.tabs a[aria-current] {
+  color: #fff;
+}
+@media (hover: hover) {
+  .tabs a:not([aria-current]):hover {
+    color: var(--ink);
+  }
+}
 .indicator {
   position: absolute;
   z-index: -1;
   inset: 4px auto 4px 4px;
   width: calc((100% - 8px) / 3);
-  border-radius: 9px;
-  background: var(--paper);
-  box-shadow: 0 2px 5px #25334b13;
+  border-radius: 100px;
+  background: var(--ink);
   transform: translateX(calc(var(--active) * 100%));
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.5s var(--glide);
 }
-.deck { position: relative; }
+.deck {
+  position: relative;
+}
 .marker {
   display: block;
   height: 0;
   scroll-margin-top: var(--panel-top);
 }
-.section {
-  /* Panels shrink to fit shorter windows, so the layered scroll still works on laptops and phones. */
-  --fit-height: calc(100vh - var(--panel-top) - 24px);
-}
-@supports (height: 100svh) {
-  .section { --fit-height: calc(100svh - var(--panel-top) - 24px); }
-}
 .panel {
   position: relative;
   z-index: var(--layer);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.82fr 1.18fr;
   height: clamp(400px, var(--fit-height), 500px);
   margin-bottom: 32px;
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--service-bg, var(--panel-strong));
+  border-radius: var(--panel-radius);
+  background: linear-gradient(100deg, var(--from), var(--to));
+  color: #fff;
   transform-origin: center top;
-  box-shadow: 0 12px 26px #20334b0a;
 }
-.panel:last-child { margin-bottom: 0; }
+.panel:last-child {
+  margin-bottom: 0;
+}
 .section[data-stacked="true"] .panel {
   position: sticky;
   top: var(--panel-top);
@@ -86,74 +88,230 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  padding: clamp(28px, 4vw, 60px);
-  padding-right: 20px;
+  padding: clamp(26px, 4.6vw, 64px);
+  padding-right: 10px;
 }
 .copy h3 {
-  font-size: clamp(2.35rem, 4.1vw, 4rem);
-  line-height: 1.04;
-  font-weight: 550;
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 3.7vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
-.copy h3 span { display: block; }
+.copy h3 span {
+  display: block;
+}
 .copy p {
-  max-width: 38ch;
-  margin-top: 20px;
-  color: var(--service-muted, var(--tint-ink));
-  font-size: 1rem;
-  line-height: 1.65;
+  max-width: 34ch;
+  margin-top: 14px;
+  font-size: 1.1rem;
+  line-height: 1.55;
 }
-.action { margin-top: 28px; gap: 18px; }
-.action svg, .actions svg { width: 18px; height: 18px; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 28px; }
-.actions :global(.btn) { gap: 16px; }
-.secondary { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; font-size: 0.94rem; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #aab9cc; }
-.secondary:hover { text-decoration-color: currentColor; }
-.art { position: relative; min-width: 0; min-height: 0; }
-.productScene, .mobilityScene { position: absolute; inset: 0; }
-.productScene { margin: 30px 28px 30px 0; }
-.productScene > div, .mobilityScene > div { position: absolute; }
-.productScene img, .mobilityScene img { width: 100%; height: 100%; object-fit: contain; }
-.tablet { width: 63%; height: 82%; left: 0; top: 4%; transform: rotate(-12deg); }
-.phone { width: 46%; height: 92%; left: 39%; top: 6%; transform: rotate(8deg); }
-.audio { width: 35%; height: 40%; right: 0; bottom: 0; transform: rotate(-9deg); }
-.elektronike { --service-bg: #e7f0fd; --service-muted: #4e617c; }
-.servis { --service-bg: #eee8f9; --service-muted: #645a76; }
-.repairPhoto { width: 100%; height: 100%; }
-.repairPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
-.levizje { --service-bg: #f9eddf; --service-muted: #6d5e51; }
-.levizje .secondary { text-decoration-color: #91725d; }
-.mobilityScene { margin: 24px 28px 24px 0; }
-.motor { width: 68%; height: 84%; left: -2%; top: 12%; }
-.scooter { width: 55%; height: 94%; right: -3%; top: 2%; transform: rotate(-7deg); }
+.action {
+  margin-top: 26px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 26px;
+}
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid rgb(255 255 255 / 0.62);
+  border-radius: 100px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.25s;
+}
+.secondary svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .secondary:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+}
+.copy a:focus-visible {
+  outline-color: #fff;
+}
+.art {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  transform: translateY(calc(var(--covered, 0) * 26px));
+}
+/* --arrived runs from 0 to 1 while a panel scrolls into place: the devices fan open,
+   the vehicles drive in and the repair photo settles. Without scroll motion it is 1. */
+.productScene,
+.mobilityScene {
+  position: absolute;
+  inset: 28px 34px 34px 0;
+}
+.productScene > div,
+.mobilityScene > div {
+  position: absolute;
+}
+.productScene img,
+.mobilityScene img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.mobilityScene > div::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -2%;
+  aspect-ratio: 9;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(4 20 28 / 0.4), rgb(4 20 28 / 0.13) 58%, transparent);
+}
+.mobilityScene img {
+  position: relative;
+}
+.elektronike {
+  --from: #0d2136;
+  --to: #2f6799;
+}
+.levizje {
+  --from: #04495b;
+  --to: #1c9fbd;
+}
+.servis {
+  --from: #0b4b99;
+  --to: #0b4b99;
+}
+.tablet {
+  width: 52%;
+  height: 88%;
+  left: 4%;
+  bottom: 4%;
+  transform: translate(calc((1 - var(--arrived, 1)) * 34%), calc((1 - var(--arrived, 1)) * 10%)) rotate(calc(var(--arrived, 1) * -10deg));
+}
+.phone {
+  width: 40%;
+  height: 96%;
+  left: 42%;
+  bottom: 0;
+  transform: translateY(calc((1 - var(--arrived, 1)) * 26%)) rotate(calc(var(--arrived, 1) * 7deg));
+}
+.audio {
+  width: 25%;
+  height: 36%;
+  right: 0;
+  bottom: 1%;
+  transform: translate(calc((1 - var(--arrived, 1)) * -60%), calc((1 - var(--arrived, 1)) * 40%)) rotate(calc(var(--arrived, 1) * -8deg));
+}
+.motor {
+  width: 60%;
+  height: 92%;
+  left: 0;
+  bottom: 0;
+  transform: translateX(calc((1 - var(--arrived, 1)) * 62%));
+}
+.scooter {
+  width: 42%;
+  height: 94%;
+  right: 0;
+  bottom: 0;
+  transform: translateX(calc((1 - var(--arrived, 1)) * 120%)) rotate(calc((1 - var(--arrived, 1)) * 10deg));
+}
+.servis .art {
+  overflow: hidden;
+  transform: none;
+}
+.repairPhoto {
+  width: 100%;
+  height: 100%;
+}
+.repairPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+  transform: scale(calc(1.2 - var(--arrived, 1) * 0.2));
+}
+/* The photo has no edge of its own; it grows out of the panel's blue. */
+.servis .art::after {
+  content: "";
+  position: absolute;
+  /* One pixel over, or the photo shows as a hairline along the fade. */
+  inset: -1px;
+  background: linear-gradient(90deg, #0b4b99, rgb(11 75 153 / 0.72) 12%, rgb(11 75 153 / 0.2) 34%, transparent 50%);
+}
 @media (max-width: 1000px) and (min-width: 751px) {
-  .panel { height: clamp(400px, var(--fit-height), 450px); }
-  .copy h3 { font-size: 2.65rem; }
-  .copy p { font-size: 0.95rem; }
+  .panel {
+    height: clamp(400px, var(--fit-height), 450px);
+    grid-template-columns: 1fr 1fr;
+  }
 }
 @media (max-width: 750px) {
-  .section { --panel-top: calc(var(--site-header-height) + 76px); padding-top: 48px; }
-  .section > h2 { font-size: 1.85rem; margin-bottom: 16px; }
-  .tabs { width: 100%; }
-  .tabs a { font-size: 0.84rem; line-height: 1.15; padding-inline: 6px; text-align: center; }
-  .dock { padding-block: 8px 18px; }
-  .panel { height: auto; min-height: clamp(400px, var(--fit-height), 520px); grid-template-columns: 1fr; grid-template-rows: auto minmax(170px, 1fr); margin-bottom: 24px; }
-  .copy { align-self: start; padding: 28px 26px 20px; }
-  .copy h3 { font-size: clamp(2rem, 8.2vw, 2.6rem); }
-  .copy p { margin-top: 16px; font-size: 0.96rem; line-height: 1.6; max-width: 42ch; }
-  .action, .actions { margin-top: 21px; }
-  .actions { gap: 8px 18px; }
-  .secondary { font-size: 0.88rem; }
-  .productScene { width: 310px; max-width: 90%; margin: 0 auto; inset: -3px 0 15px; }
-  .tablet { width: 60%; height: 93%; left: 0; top: 0; }
-  .phone { width: 47%; height: 98%; left: 38%; top: 0; }
-  .audio { width: 33%; height: 46%; right: 0; bottom: 0; }
-  .repairPhoto img { object-position: center 57%; }
-  .mobilityScene { width: 330px; max-width: 94%; margin: 0 auto 12px; inset: 0; }
-  .motor { width: 65%; height: 92%; left: 0; top: 4%; }
-  .scooter { width: 55%; height: 104%; right: 0; top: -5%; }
+  .section {
+    --panel-top: calc(var(--site-header-height) + 72px);
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs a {
+    padding-inline: 2px;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+  .panel {
+    height: auto;
+    min-height: clamp(400px, var(--fit-height), 540px);
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(170px, 1fr);
+    margin-bottom: 24px;
+    background: linear-gradient(170deg, var(--from), var(--to));
+  }
+  .copy {
+    align-self: start;
+    padding: 26px 22px 14px;
+  }
+  .copy p {
+    margin-top: 10px;
+    font-size: 1.02rem;
+  }
+  .action,
+  .actions {
+    margin-top: 18px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions > * {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 0.93rem;
+  }
+  .actions svg {
+    display: none;
+  }
+  .productScene,
+  .mobilityScene {
+    inset: 0 0 26px;
+    width: min(350px, 92%);
+    margin-inline: auto;
+  }
+  .servis .art::after {
+    background: linear-gradient(180deg, #0b4b99, rgb(11 75 153 / 0.5) 18%, transparent 42%);
+  }
+  .repairPhoto img {
+    object-position: center 57%;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .indicator { transition: transform 100ms ease; }
-  .section[data-stacked="true"] .panel { position: relative; transform: none; }
+  .section[data-stacked="true"] .panel {
+    position: relative;
+    transform: none;
+  }
 }

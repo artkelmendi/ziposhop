@@ -111,7 +111,6 @@ export default function CloseUp() {
             alt="Kamerat e një iPhone 17 Pro nga afër"
           />
           <div className={styles.caption} onFocusCapture={revealCaption}>
-            <span className={styles.eyebrow}>Në dyqan, në Pejë</span>
             <p>
               Ngjyrat, materialet dhe madhësitë duken ndryshe nga afër.
               Krahasoji në dyqan para se të zgjedhësh.

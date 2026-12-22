@@ -1,13 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Accordion from "../components/Accordion";
 import AppLink from "../components/AppLink";
+import Breadcrumb from "../components/Breadcrumb";
+import Icon from "../components/Icon";
 import Media from "../components/Media";
 import ProductCard from "../components/ProductCard";
 import ProductLoading from "../components/ProductLoading";
 import ProductPrice from "../components/ProductPrice";
-import Icon from "../components/Icon";
+import Rail from "../components/Rail";
 import { useCatalog } from "../data/CatalogContext";
+import { questions } from "../data/faq";
 import { catalogUrl, store } from "../data/store";
 import { productData, summary, usePageMeta } from "../lib/pageMeta";
+import { useProductLight } from "../lib/productLight";
+import { inquiry, reducedMotion } from "../lib/shop";
+import { usePointerDepth } from "../lib/usePointerDepth";
+import "./ProductPage.css";
+
+const RELATED = 8;
+// The questions that matter while someone is looking at one product.
+const orderQuestions = ["porosia", "disponueshmeria", "te-perdorura"]
+  .map((id) => questions.find((item) => item.id === id))
+  .filter(Boolean);
 
 // Same category first, then the other categories in turn, so a lone scooter
 // is followed by a varied selection instead of one family of phones.
@@ -19,9 +33,9 @@ function relatedProducts(products, product) {
     if (item.category !== product.category)
       groups.set(item.category, [...(groups.get(item.category) || []), item]);
   const mixed = [];
-  for (let round = 0; mixed.length < 4 && [...groups.values()].some((group) => group[round]); round++)
+  for (let round = 0; mixed.length < RELATED && [...groups.values()].some((group) => group[round]); round++)
     for (const group of groups.values()) if (group[round]) mixed.push(group[round]);
-  return [...same, ...mixed].slice(0, 4);
+  return [...same, ...mixed].slice(0, RELATED);
 }
 
 // Keeps the inquiry within reach on phones once the main button scrolls away.
@@ -46,21 +60,128 @@ function useInquiryBar() {
 
 function InquiryBar({ name, price, href, visible }) {
   return (
-    <div
-      className="inquiry-bar"
-      data-visible={visible}
-      aria-hidden={!visible}
-      inert={!visible}
-    >
+    <div className="inquiry-bar" data-visible={visible} aria-hidden={!visible} inert={!visible}>
       <div className="inquiry-bar-copy">
         <span>{name}</span>
         <ProductPrice value={price} className="inquiry-bar-price" />
       </div>
-      <a className="btn btn-dark" href={href} target="_blank" rel="noopener">
+      <a className="btn btn-main" href={href} target="_blank" rel="noopener">
         <Icon name="message" />
         Pyet
       </a>
     </div>
+  );
+}
+
+// One photo, standing on its own colour.
+function Slide({ photo, alt, current, first }) {
+  const light = useProductLight();
+  return (
+    <div className="detail-slide" aria-hidden={!current || undefined} {...light.props}>
+      <Media
+        className="detail-photo"
+        src={photo}
+        alt={alt}
+        eager={first}
+        skeleton
+        id={current ? "detail-image" : undefined}
+        onReady={light.onReady}
+      />
+    </div>
+  );
+}
+
+// Every colour or view is a photo in a row that swipes with a finger. The buttons and the
+// colour names move the same row, so the photo and the choice always agree.
+function Gallery({ product, photos, choice, onChoose }) {
+  const stage = useRef(null);
+  const row = useRef(null);
+  const target = useRef(choice);
+  usePointerDepth(stage);
+  useEffect(() => {
+    const node = row.current;
+    if (target.current === choice) return;
+    target.current = choice;
+    node.scrollTo({ left: choice * node.clientWidth, behavior: reducedMotion() ? "instant" : "smooth" });
+  }, [choice]);
+  useEffect(() => {
+    const node = row.current;
+    let timer = 0;
+    // The row has settled when no scroll arrives for a moment.
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const at = Math.round(node.scrollLeft / node.clientWidth);
+        if (at === target.current) return;
+        target.current = at;
+        onChoose(at);
+      }, 90);
+    };
+    // Turning a phone or resizing the window keeps the chosen photo in place.
+    const sizes = new ResizeObserver(() => {
+      clearTimeout(timer);
+      node.scrollTo({ left: target.current * node.clientWidth, behavior: "instant" });
+    });
+    sizes.observe(node);
+    node.addEventListener("scroll", settle, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      sizes.disconnect();
+      node.removeEventListener("scroll", settle);
+    };
+  }, [onChoose]);
+  const several = photos.length > 1;
+  return (
+    <div className="detail-gallery" ref={stage}>
+      <div className="detail-row" ref={row}>
+        {photos.map((photo, index) => (
+          <Slide
+            key={photo.image + index}
+            photo={photo.image}
+            alt={product.name + (photo.name ? " — " + photo.name : "")}
+            current={index === choice}
+            first={index === 0}
+          />
+        ))}
+      </div>
+      {product.available === false && <span className="stock-badge detail-stock">Jo në dispozicion</span>}
+      {several && (
+        <>
+          <button type="button" className="detail-step" data-side="back" aria-label="Fotoja e mëparshme" disabled={choice === 0} onClick={() => onChoose(choice - 1)}>
+            <Icon name="chevronLeft" />
+          </button>
+          <button type="button" className="detail-step" data-side="next" aria-label="Fotoja tjetër" disabled={choice === photos.length - 1} onClick={() => onChoose(choice + 1)}>
+            <Icon name="chevronRight" />
+          </button>
+          <span className="detail-count" aria-hidden="true">{choice + 1} / {photos.length}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Colours and views are both chosen from their own small photos.
+function Choices({ product, photos, choice, onChoose }) {
+  const label = product.finishes ? "Ngjyra" : "Pamja";
+  return (
+    <section className="detail-part">
+      <h2>{label}{product.finishes && <>: <span>{photos[choice].name}</span></>}</h2>
+      <div className="image-options" role="group" aria-label={label}>
+        {photos.map((photo, index) => (
+          <button
+            type="button"
+            className={product.finishes ? "option" : "view-option"}
+            key={photo.name + index}
+            aria-pressed={choice === index}
+            aria-label={photo.name}
+            title={photo.name}
+            onClick={() => onChoose(index)}
+          >
+            <Media src={photo.thumbnail} />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -75,14 +196,11 @@ export default function ProductPage({ product }) {
   });
   if (!product && (loading || error)) return (
     <div className="wrap catalog-main">
-      <nav className="breadcrumb" aria-label="Vendndodhja">
-        <AppLink to="/">Ballina</AppLink><span>/</span>
-        <AppLink to="/produktet/">Produktet</AppLink>
-      </nav>
-      <div className="catalog-top"><h1>Produkti</h1></div>
-      {loading ? <ProductLoading detail /> : <div className="empty-state">
+      <Breadcrumb trail={[["Produktet", "/produktet/"]]} current="Produkti" />
+      {loading ? <><h1 className="sr-only">Produkti</h1><ProductLoading detail /></> : <div className="empty-state">
+        <h1>Produkti</h1>
         <p role="alert">{error}</p>
-        <button className="btn btn-dark" onClick={refresh}>Provo përsëri</button>
+        <button className="btn btn-main" onClick={refresh}>Provo përsëri</button>
       </div>}
     </div>
   );
@@ -92,59 +210,33 @@ export default function ProductPage({ product }) {
         <div className="empty-state">
           <h1>Modeli nuk u gjet.</h1>
           <p>Ndoshta është shitur ose hequr nga katalogu. Shfleto modelet e tjera.</p>
-          <AppLink className="btn btn-dark" to="/produktet/">
-            Hap katalogun
-          </AppLink>
+          <AppLink className="btn btn-main" to="/produktet/">Shfleto produktet</AppLink>
         </div>
       </div>
     );
   const options = product.finishes || product.views;
-  const option = options?.[choice];
-  const image = option?.at(-1) || product.image;
-  const name = product.name + (product.finishes ? " (" + option[0] + ")" : "");
-  const inquiry =
-    store.whatsapp +
-    "?text=" +
-    encodeURIComponent(
-      "Përshëndetje ZIPO! Më intereson " +
-        name +
-        ". A është në dispozicion dhe sa kushton? " +
-        window.location.href,
-    );
+  const photos = options
+    ? options.map((option, index) => ({
+        name: option[0],
+        image: option.at(-1),
+        thumbnail: product.images?.[index]?.thumbnail || option.at(-1),
+      }))
+    : [{ name: "", image: product.image }];
+  const name = product.name + (product.finishes ? " (" + options[choice][0] + ")" : "");
+  const message = inquiry(product, name);
   const related = relatedProducts(products, product);
   return (
     <div className="wrap catalog-main" id="detail-view">
-      <nav className="breadcrumb" aria-label="Vendndodhja">
-        <AppLink to="/">Ballina</AppLink>
-        <span>/</span>
-        <AppLink to="/produktet/">Produktet</AppLink>
-        {categoryName && (
-          <>
-            <span>/</span>
-            <AppLink to={catalogUrl(product.category)}>{categoryName}</AppLink>
-          </>
-        )}
-        <span>/</span>
-        <span className="breadcrumb-current" aria-current="page">{product.name}</span>
-      </nav>
+      <Breadcrumb
+        trail={[["Produktet", "/produktet/"], ...(categoryName ? [[categoryName, catalogUrl(product.category)]] : [])]}
+        current={product.name}
+      />
       <article className="detail-layout">
-        <div className="detail-gallery">
-          <Media
-            className="detail-photo"
-            src={image}
-            alt={product.name + (option ? " — " + option[0] : "")}
-            eager
-            skeleton
-            id="detail-image"
-          />
-          {product.available === false && (
-            <span className="stock-badge detail-stock">Jo në dispozicion</span>
-          )}
-        </div>
+        <Gallery product={product} photos={photos} choice={choice} onChoose={setChoice} />
         <div className="detail-copy">
-          <h1>{product.name}</h1>
-          <p>{product.description}</p>
+          <h1 data-long={product.name.length > 24 || undefined}>{product.name}</h1>
           <ProductPrice value={product.price} className="detail-price" />
+          {product.description && <p className="detail-intro">{product.description}</p>}
           {product.price == null && (
             <p className="availability-note">Pyet dyqanin për çmimin aktual.</p>
           )}
@@ -153,91 +245,58 @@ export default function ProductPage({ product }) {
               Për momentin i padisponueshëm. Pyet dyqanin për këtë model.
             </p>
           )}
-          {options && product.finishes && (
-            <div className="image-options" role="group" aria-label="Ngjyra">
-              {options.map((item, i) => (
-                <button
-                  className="option"
-                  key={item[0]}
-                  aria-pressed={choice === i}
-                  onClick={() => setChoice(i)}
-                >
-                  <span className="swatch" style={{ background: item[1] }} />
-                  {item[0]}
-                </button>
-              ))}
+          {photos.length > 1 && <Choices product={product} photos={photos} choice={choice} onChoose={setChoice} />}
+          <section className="detail-part">
+            <div className="detail-actions">
+              <a className="btn btn-main" id="product-inquiry" ref={inquiryButton} href={message} target="_blank" rel="noopener">
+                <Icon name="message" />
+                Pyet në WhatsApp
+              </a>
+              <a className="btn btn-outline" href={store.phoneHref}>
+                <Icon name="phone" />
+                Telefono
+              </a>
             </div>
-          )}
-          {options && !product.finishes && (
-            <div className="image-options view-options" role="group" aria-label="Pamja">
-              {options.map((item, i) => (
-                <button
-                  className="view-option"
-                  key={item[0] + i}
-                  aria-pressed={choice === i}
-                  aria-label={item[0]}
-                  title={item[0]}
-                  onClick={() => setChoice(i)}
-                >
-                  <Media src={product.images?.[i]?.thumbnail || item.at(-1)} />
-                </button>
-              ))}
-            </div>
-          )}
-          {product.specs.length > 0 && (
-            <dl className="detail-specs">
-              {product.specs.map(([key, value]) => (
-                <div key={key}>
-                  <dt>{key}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className="detail-actions">
-            <a
-              className="btn btn-dark"
-              id="product-inquiry"
-              ref={inquiryButton}
-              href={inquiry}
-              target="_blank"
-              rel="noopener"
-            >
-              <Icon name="message" />
-              Pyet në WhatsApp
-            </a>
-            <a className="btn btn-outline" href={store.phoneHref}>
-              <Icon name="phone" />
-              Telefono
-            </a>
-          </div>
-          <p className="catalog-note">
-            Dyqani konfirmon çmimin, ngjyrat dhe disponueshmërinë. Na gjen në{" "}
-            <AppLink to="/kontakti/">{store.address}, Pejë</AppLink>.
-          </p>
+            <AppLink className="detail-shop" to="/kontakti/">
+              <Icon name="pin" />
+              <span><b>Shihe në dyqan</b>{store.address}, Pejë</span>
+              <Icon name="chevronRight" />
+            </AppLink>
+            <p className="detail-note">Dyqani konfirmon çmimin, ngjyrat dhe disponueshmërinë.</p>
+          </section>
         </div>
       </article>
+      <div className="section detail-more">
+        {product.specs.length > 0 && (
+          <section aria-labelledby="specs-title">
+            <h2 className="section-title" id="specs-title">Detajet</h2>
+            <dl className="detail-specs">
+              {product.specs.map(([key, value]) => (
+                <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+          </section>
+        )}
+        <section aria-labelledby="questions-title">
+          <div className="detail-more-heading">
+            <h2 className="section-title" id="questions-title">Para se të porosisësh</h2>
+            <AppLink className="text-link" to="/pyetje/" aria-label="Të gjitha pyetjet">Të gjitha</AppLink>
+          </div>
+          <Accordion items={orderQuestions} level="h3" />
+        </section>
+      </div>
       {related.length > 0 && (
-        <section className="related">
-          <div className="section-heading">
-            <h2>Shiko edhe</h2>
-            <AppLink className="section-link" to="/produktet/">
-              Të gjitha produktet
-            </AppLink>
-          </div>
-          <div className="product-grid">
-            {related.map((item, i) => (
-              <ProductCard key={item.id} product={item} order={i} skeleton />
-            ))}
-          </div>
+        <section className="section related" aria-labelledby="related-title">
+          <Rail
+            title="Shiko edhe"
+            titleId="related-title"
+            link={<AppLink className="text-link" to="/produktet/">Të gjitha</AppLink>}
+          >
+            {related.map((item) => <ProductCard key={item.id} product={item} skeleton />)}
+          </Rail>
         </section>
       )}
-      <InquiryBar
-        name={name}
-        price={product.price}
-        href={inquiry}
-        visible={barVisible}
-      />
+      <InquiryBar name={name} price={product.price} href={message} visible={barVisible} />
     </div>
   );
 }
