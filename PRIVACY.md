@@ -1,12 +1,11 @@
 # Privacy implementation
 
-The storefront currently loads no analytics, advertising pixels or third-party embeds. WhatsApp, Instagram and Google Maps are outbound links. The public catalog uses unauthenticated Supabase reads; customer accounts and checkout are not present.
+The storefront currently loads no analytics, advertising pixels or third-party embeds. WhatsApp, Instagram and Google Maps are outbound links. Customer accounts and checkout are not present.
 
 ## Storage and choice
 
 - `zipo:privacy-choice` in localStorage is necessary to remember the user's choice. Version 1 stores the display-preference boolean, choice date and an expiry 180 days later. Expired or malformed choices are treated as no consent.
 - `zipo:intro-seen` in sessionStorage is optional display storage. It is read and written only after display consent. Rejecting or withdrawing consent removes it. Without consent, only application memory suppresses repeat intros during React navigation.
-- Existing Supabase Auth storage remains necessary for administrators' requested login session, independently of storefront display consent. No authentication tokens are read by the consent component.
 - Image/font/script HTTP caching is left to the browser and hosting cache headers. Images are not stored in cookies, localStorage or a custom service worker. Product data is not persisted as a cache, so owner edits and deletions retain their existing behavior.
 
 The first-visit notice has equally prominent “Vetëm të nevojshmet” and “Prano preferencat” actions. Optional storage defaults off. Footer settings and the privacy page let users change their choice; withdrawal clears optional state. Storage errors degrade to an in-memory choice without blocking browsing. Changes made in another tab update the current tab through the storage event.
@@ -17,4 +16,4 @@ If analytics, marketing, embeds or another optional purpose are introduced, add 
 
 ## Public policy
 
-`/privatesia/` describes actual storage, ordinary browser caching, generic cloud hosting (no provider or back-office names on the public page) and third-party outbound links. It uses the verified shop telephone/address from `src/data/store.js`.
+`/privatesia/` describes actual storage, ordinary browser caching, generic cloud hosting and third-party outbound links. It uses the verified shop telephone/address from `src/data/store.js`.

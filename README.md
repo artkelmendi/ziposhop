@@ -2,8 +2,6 @@
 
 The storefront runs on React, Vite and React Router. The home, catalog, product detail and contact views share one application layout and header.
 
-The owner dashboard is at `/admin/`. It uses Supabase Auth, Postgres with row-level security, and image storage. See [ADMIN.md](ADMIN.md) for account setup, environment variables, owner workflows and access controls. Published catalog changes feed the storefront without a deployment.
-
 ## Run locally
 
 Install dependencies with `npm ci`, then run `npm run dev`. Open `http://127.0.0.1:4173/`.
@@ -40,11 +38,11 @@ Install dependencies with `npm ci`, then run `npm run dev`. Open `http://127.0.0
 - `src/pages/NotFoundPage.jsx` handles unknown addresses. The build also writes `dist/404.html`, so GitHub Pages answers unknown paths with a 404 status and the shop's own recovery page instead of GitHub's.
 - `src/lib/pageMeta.js` sets route-specific descriptions and adds schema.org `Product` data (price, currency, availability, brand) on product pages for search engines.
 
-`FeaturedProduct` reads the selected product from Supabase homepage settings. The image, description, specifications and “Shiko produktin” destination resolve from that same ID. Unconfigured previews use `featuredProductId` in `src/data/homeContent.js`.
+`FeaturedProduct` reads the selected product from the catalog. The image, description, specifications and “Shiko produktin” destination resolve from that same ID. Unconfigured previews use `featuredProductId` in `src/data/homeContent.js`.
 
 ## Navigation and production output
 
-Public navigation uses `/`, `/produktet/`, `/kontakti/`, `/pyetje/` and `/privatesia/`. The dashboard uses `/admin/`. Vite's `clean-page-urls` plugin writes a real `index.html` into each directory, so GitHub Pages serves direct links and refreshes with HTTP 200. Existing `.html` bookmarks remain entry points and normalize with `replaceState`, retaining query strings and hashes. `src/lib/routes.js` centralizes path normalization; unknown paths render the not-found page. Category, search, sort and product links use query parameters. React Router handles transitions and browser history after startup.
+Public navigation uses `/`, `/produktet/`, `/kontakti/`, `/pyetje/` and `/privatesia/`. Vite's `clean-page-urls` plugin writes a real `index.html` into each directory, so GitHub Pages serves direct links and refreshes with HTTP 200. Existing `.html` bookmarks remain entry points and normalize with `replaceState`, retaining query strings and hashes. `src/lib/routes.js` centralizes path normalization; unknown paths render the not-found page. Category, search, sort and product links use query parameters. React Router handles transitions and browser history after startup.
 
 The Git tag `design/home-classic-2026-11-19` preserves the first home page design.
 
@@ -52,7 +50,7 @@ Produktet lists every product under the category row. Selecting a category opens
 
 Vite generates content-hashed script and stylesheet filenames. Every HTML entry points to the same compiled application, so updates to the shared navigation reach every page.
 
-The production hosts serve `dist/`. The GitHub Pages deployment is configured below; `.openai/hosting.json` preserves the earlier preview host configuration. Production product/category content and homepage selections are backed by Supabase.
+The production hosts serve `dist/`. The GitHub Pages deployment is configured below; `.openai/hosting.json` preserves the earlier preview host configuration.
 
 ## Link previews and search
 
@@ -64,8 +62,8 @@ The public storefront is hosted at https://artkelmendi.github.io/ziposhop/.
 Pushing to `main` on `artkelmendi/ziposhop` runs `.github/workflows/deploy.yml`, builds with `--base=/ziposhop/`, and publishes `dist/` through GitHub Pages.
 Build/upload and deployment run in separate jobs linked by `needs: build`, avoiding the intermittent artifact-visibility issue when uploading and publishing in the same job.
 The router, product images and collection request use Vite's base URL, so local development and root-hosted builds still work without extra configuration.
-The directory entry points support clean direct links and refreshes on GitHub Pages. Legacy HTML entry points remain available for bookmarks and the existing Supabase password-recovery redirect allowlist; the browser normalizes their visible address after startup.
+The directory entry points support clean direct links and refreshes on GitHub Pages. Legacy HTML entry points remain available for bookmarks; the browser normalizes their visible address after startup.
 
 ## Verification
 
-`npm test` builds a separate copy into `dist-test/` with the made-up settings of `.env.test`, serves it on port 4274 and runs the browser regression tests in installed Google Chrome. API fixtures isolate tests from the owner's live catalog. The suite covers storefront navigation, motion, media loading, admin authentication, product uploads and CRUD, categories, homepage settings and a 200-product admin list.
+`npm test` builds a separate copy into `dist-test/` with the made-up settings of `.env.test`, serves it on port 4274 and runs the browser regression tests in installed Google Chrome. API fixtures isolate tests from the live catalog. The suite covers navigation, motion, media loading, categories and products.

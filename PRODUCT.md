@@ -10,21 +10,21 @@ web
 
 React, Vite and React Router. Shared components provide the header, footer, product cards, sliding banner, filters, continuous collection, image loading and skeleton states. Navigation styles live in Header.module.css. The production build uses hashed assets.
 
-The production catalog, categories and homepage selections are stored in Supabase and read through CatalogContext. The separate /admin/ entry provides email/password sign-in and the product, category and homepage editors. Database row-level security restricts edits to verified allowlisted administrators. The initial records in src/data/catalog.js and public/collection.json remain for unconfigured previews and test fixtures. Store details live in src/data/store.js. Development, deployment and administration are documented in README.md and ADMIN.md.
+The storefront reads its catalog through CatalogContext. The initial records in src/data/catalog.js and public/collection.json remain for unconfigured previews and test fixtures. Store details live in src/data/store.js. Development and deployment are documented in README.md.
 
 ## Product purpose
 
-Introduce the Pejë shop and let visitors explore phones, electric motorcycles, electric scooters, tablets and accessories, with inquiries handled by WhatsApp. The owner manages the catalog through a private admin account.
+Introduce the Pejë shop and let visitors explore phones, electric motorcycles, electric scooters, tablets and accessories, with inquiries handled by WhatsApp.
 
 ## Content
 
-The storefront uses Albanian for local shoppers. The nine initial products have temporary euro prices requested by the owner; these are stored in Supabase and editable in the admin. Public product pages do not display illustrative-model notices. The shop confirms availability directly. Its public profile lists Rr. Mbretëresha Teutë, Pejë and the WhatsApp number +383 44 856 416.
+The storefront uses Albanian for local shoppers. The nine initial products have temporary euro prices requested by the owner. Public product pages do not display illustrative-model notices. The shop confirms availability directly. Its public profile lists Rr. Mbretëresha Teutë, Pejë and the WhatsApp number +383 44 856 416.
 
 Displayed euro prices always include two decimal places. Integer values display as 799.00, and entered cents such as 799.99 are preserved; formatting does not change the saved amount.
 
 ## Brand commitments
 
-A predominantly white storefront in the manner of a modern electronics retailer: a calm frame, large clean product photos, clear prices and smooth motion. Greys share one cool hue, aqua is the only accent, and no yellow accents are used. Instrument Sans is self-hosted and used throughout, in one consistent sans-serif family with plain punctuation. All public copy is Albanian. The public pages never mention the back office or its providers.
+A predominantly white storefront in the manner of a modern electronics retailer: a calm frame, large clean product photos, clear prices and smooth motion. Greys share one cool hue, aqua is the only accent, and no yellow accents are used. Instrument Sans is self-hosted and used throughout, in one consistent sans-serif family with plain punctuation. All public copy is Albanian. Public pages and documents cover the shop only, never how it is run.
 
 No warranty, delivery, opening-hours, payment, repair-price or authorization claims are made, because the owner has not confirmed any. Repair copy only names display and battery replacement.
 
@@ -46,7 +46,7 @@ Produktet lists every product under the category row. A category page opens with
 
 Every product stands on a surface tinted from its own photo, so photos added later get the same treatment. A product page has a swipeable gallery, named colours or views, the price, a WhatsApp inquiry that names the chosen colour, a call button, the details, the questions that matter before ordering, and related products. Phones keep a small bar with the price and the inquiry while the main button is off screen. Unavailable products carry a quiet “Jo në dispozicion” label.
 
-The footer is light grey with four short columns and one closing line. It has no oversized wordmark, no extra details and no admin link. The visitor chooses about optional display storage in a small notice, and can change it from the footer; consent or refusal lasts 180 days. There are no advertising or analytics scripts.
+The footer is light grey with four short columns and one closing line. It has no oversized wordmark and no extra details. The visitor chooses about optional display storage in a small notice, and can change it from the footer; consent or refusal lasts 180 days. There are no advertising or analytics scripts.
 
 ## Motion
 
@@ -56,7 +56,7 @@ Page layouts and headings render immediately. Placeholders are limited to produc
 
 ## Content sources
 
-The Pyetje të shpeshta page contains professional Albanian answers, including owner-confirmed product originality, used products and inventory beyond the website. Fourteen additional Apple model/size entries and an additive database update are prepared; the live import remains pending administrator sign-in. Sources and deployment/import distinctions are documented in APPLE-PRODUCTS.md, CATEGORY-IMAGES.md and SERVICE-ASSETS.md.
+The Pyetje të shpeshta page contains professional Albanian answers, including owner-confirmed product originality, used products and inventory beyond the website. Fourteen additional Apple model/size entries are prepared and not yet in the live catalog. Sources are documented in APPLE-PRODUCTS.md, CATEGORY-IMAGES.md and SERVICE-ASSETS.md.
 
 Page URLs omit .html through real directory entry points. Old bookmarks normalize without losing search parameters or hashes. Unknown addresses show an Albanian not-found page with ways back into the shop. Shared links show a branded preview image; the home page publishes the shop's address and contact details as structured data, and product pages publish price and availability.
 

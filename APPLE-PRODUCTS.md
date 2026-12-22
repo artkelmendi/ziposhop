@@ -19,8 +19,6 @@ Every new local image has a `.webp.json` sidecar with its exact download URL, di
 
 The hero, electronics service panel, category compositions and alternate hero use iPhone 18 Pro Max imagery. The phone-category backdrop uses the original 2160 × 3024 Apple Newsroom photograph, with a 960-pixel-wide mobile variant. Existing iPhone 17 inventory entries remain their actual products, with their own correct photos and prices.
 
-## Database import status
+## Status
 
-The fourteen records are prepared in `supabase/migrations/202611220001_apple_lineup.sql`; applying this update to the live database still requires an authenticated administrator. Frontend deployment does not apply SQL migrations. The update inserts missing products and preserves existing products, prices and homepage selections. It skips existing names as well as existing IDs, including products previously added through the admin. It can be regenerated with `node scripts/generate-apple-update.mjs`.
-
-The live catalog continues to come from Supabase. Unconfigured previews include the new records. Hero links resolve by product ID or exact model name, so records created with the admin's generated IDs work too; until imported, those links lead to the phone category.
+The fourteen records are prepared and not yet in the live catalog. Hero links resolve by product ID or exact model name; until a product is listed, its link leads to the phone category.
