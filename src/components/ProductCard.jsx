@@ -62,7 +62,9 @@ export default function ProductCard({
           )}
           <h3>{product.name}</h3>
           {wide && product.description && <span className="product-intro">{product.description}</span>}
-          <ProductPrice value={product.price} />
+          {product.price == null || product.price === ""
+            ? <p className="product-price product-unpriced">Pyet për çmimin</p>
+            : <ProductPrice value={product.price} />}
         </span>
       </AppLink>
       {ask && (

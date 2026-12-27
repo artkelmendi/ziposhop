@@ -460,6 +460,13 @@ svg {
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }
+/* Without a price the line stays, and leaves room for the round button beside it. */
+.product-unpriced {
+  max-width: calc(100% - 42px);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
 /* Asks about the product without opening it. The word slides out of the round button. */
 .product-ask {
   position: absolute;
