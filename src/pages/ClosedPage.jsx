@@ -3,6 +3,7 @@ import Icon from "../components/Icon";
 import { store } from "../data/store";
 import { letters } from "../data/wordmark";
 import styles from "./ClosedPage.module.css";
+import DevartLine from "../components/DevartLine";
 
 // Shown on every address while the shop is switched off (data/siteStatus.js).
 // The shop's sign is lit when the page opens, then goes out letter by letter.
@@ -43,6 +44,7 @@ export default function ClosedPage() {
         <a href={store.map} target="_blank" rel="noopener">{store.address}, {store.city}</a>
         <a href={store.phoneHref}>{store.phone}</a>
       </address>
+      <div style={{ paddingBlock: "18px 24px", fontSize: 14 }}><DevartLine heart="#00718f" dot="#2f6fe4" /></div>
     </main>
   );
 }

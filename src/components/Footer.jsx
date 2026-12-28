@@ -6,6 +6,7 @@ import { useCatalog } from "../data/CatalogContext";
 import { reducedMotion } from "../lib/shop";
 import { usePrivacy } from "./PrivacyConsent";
 import styles from "./Footer.module.css";
+import DevartLine from "./DevartLine";
 
 export default function Footer() {
   const { categories } = useCatalog();
@@ -56,6 +57,7 @@ export default function Footer() {
           Kthehu lart<Icon name="arrow" />
         </button>
       </div>
+      <div className="wrap" style={{ paddingBottom: 24, fontSize: 14 }}><DevartLine heart="#00718f" dot="#2f6fe4" /></div>
     </footer>
   );
 }
