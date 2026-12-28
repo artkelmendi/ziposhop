@@ -9,6 +9,7 @@ import {
 } from "react";
 import Icon from "./Icon";
 import styles from "./BrandIntro.module.css";
+import { letters } from "../data/wordmark";
 import { displayPreferencesAllowed, introKey } from "../lib/privacy";
 
 const IntroCovered = createContext(false);
@@ -52,20 +53,6 @@ export default function BrandIntro({ children }) {
     </IntroCovered.Provider>
   );
 }
-
-// Instrument Sans 700, with construction overlaps removed for clean tracing.
-const letters = [
-  [0, "M40 0V104L397.124 602H54V720H595V616L238.766 118H599V0Z"],
-  [595, "M50 0V720H204V0Z"],
-  [
-    809,
-    "M50 0V720H392Q472 720 529.5 692Q587 664 618.5 614Q650 564 650 497Q650 430 618 379Q586 328 528.5 299.5Q471 271 392 271H204V0ZM204 389H384Q437 389 466.5 418.5Q496 448 496 496Q496 544 466.5 573Q437 602 384 602H204Z",
-  ],
-  [
-    1441,
-    "M399 -10Q319 -10 251.5 17Q184 44 134.5 93.5Q85 143 57.5 211.5Q30 280 30 363Q30 473 77 555.5Q124 638 207.5 684Q291 730 398 730Q507 730 590 684Q673 638 720.5 555Q768 472 768 362Q768 280 740.5 211.5Q713 143 663.5 93.5Q614 44 546.5 17Q479 -10 399 -10ZM398 112Q461 112 509 144Q557 176 584.5 232.5Q612 289 612 364Q612 438 585 493Q558 548 510 578Q462 608 398 608Q335 608 287 578Q239 548 212.5 493.5Q186 439 186 364Q186 288 213 231.5Q240 175 288 143.5Q336 112 398 112Z",
-  ],
-];
 
 function IntroOverlay({ phase, onPhaseChange }) {
   const overlay = useRef(null);

@@ -1,0 +1,91 @@
+.closed {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 1fr auto auto;
+  gap: clamp(28px, 4.5vw, 60px);
+  padding-block: clamp(32px, 5vw, 64px) max(20px, env(safe-area-inset-bottom));
+}
+.sign {
+  align-self: center;
+  width: min(100%, calc(var(--svh) * 170 - 360px));
+  height: auto;
+  overflow: visible;
+}
+.letter {
+  fill: var(--panel);
+  stroke: var(--line-strong);
+  stroke-width: 7;
+}
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px clamp(24px, 5vw, 80px);
+}
+.copy h1 {
+  max-width: 14ch;
+  font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.copy p {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.06rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.shop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-style: normal;
+}
+.shop a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (hover: hover) {
+  .shop a:hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 750px) {
+  .copy {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter {
+    animation: switch-off 0.9s calc(0.7s + var(--letter-order) * 0.22s) linear both;
+  }
+  /* One dip, then out. */
+  @keyframes switch-off {
+    0% {
+      fill: var(--action);
+      stroke: var(--action);
+    }
+    18% {
+      fill: #bfe0ea;
+      stroke: var(--action);
+    }
+    40% {
+      fill: var(--action);
+      stroke: var(--action);
+    }
+  }
+}

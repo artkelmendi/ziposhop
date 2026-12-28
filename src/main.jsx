@@ -7,25 +7,31 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import BrandIntro from "./components/BrandIntro";
 import CatalogProvider from "./data/CatalogContext";
+import { siteOpen } from "./data/siteStatus";
 import { normalizeAddress } from "./lib/routes";
 import { preloadCategoryImage } from "./lib/categoryImages";
 import { lockScreenHeight } from "./lib/screenLock";
 import { PrivacyProvider } from "./components/PrivacyConsent";
+import ClosedPage from "./pages/ClosedPage";
 
 lockScreenHeight();
 normalizeAddress();
-preloadCategoryImage(window.location.href);
+if (siteOpen) preloadCategoryImage(window.location.href);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL} useTransitions={false}>
-      <PrivacyProvider>
-        <BrandIntro>
-          <CatalogProvider>
-            <App />
-          </CatalogProvider>
-        </BrandIntro>
-      </PrivacyProvider>
-    </BrowserRouter>
+    {siteOpen ? (
+      <BrowserRouter basename={import.meta.env.BASE_URL} useTransitions={false}>
+        <PrivacyProvider>
+          <BrandIntro>
+            <CatalogProvider>
+              <App />
+            </CatalogProvider>
+          </BrandIntro>
+        </PrivacyProvider>
+      </BrowserRouter>
+    ) : (
+      <ClosedPage />
+    )}
   </StrictMode>,
 );
